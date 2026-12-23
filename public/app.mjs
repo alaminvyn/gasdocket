@@ -9,9 +9,9 @@ const esc = value => String(value).replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const state = {
   manifest: makeExample(), setup: null, selected: 0, busy: false, phase: '', error: '', message: '',
-  accept: new Map(), snapshot: [], results: [], angle: 0, demo: null,
+  accept: new Map(), results: [], demo: null,
   slot: slots.some(item => item.id === url.searchParams.get('slot')) ? url.searchParams.get('slot') : 'app-a',
-  revision: 1, receiptIds: new Set(), prepared: null, actor: null, timing: null, pendingManifestName: '',
+  revision: 1, receiptIds: new Set(), prepared: null, actor: null,
 };
 const recent = () => state.results.at(-1);
 const gist = id => esc(id.slice(0, 14) + '…' + id.slice(-6));
@@ -322,7 +322,6 @@ async function ownerStart() {
     const setup = await handle.call('start', state.manifest);
     state.actor = handle;
     state.setup = setup.packet;
-    state.timing = setup.wasmMs;
   } catch (error) { handle.terminate(); throw error; }
 }
 async function applyNotice(notice) {
