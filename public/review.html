@@ -20,15 +20,15 @@
 <h2>Separate-browser file handoff</h2>
 <ol>
 <li>Open <a href="./">Close Studio</a>, select <strong>Create encrypted close</strong>, then <strong>Export public setup</strong>. Keep that owner tab open.</li>
-<li>Open three separate browser windows or profiles for <a href="?role=contributor&amp;slot=app-a">Atlas</a>, <a href="?role=contributor&amp;slot=app-b">Beacon</a> and <a href="?role=contributor&amp;slot=app-c">Current</a>. Import the same public setup in each. Load the example assignments, encrypt revision 1, and export both files.</li>
-<li>Open the <a href="?role=evaluator">evaluator</a> in a separate browser window or profile. Import the public setup and the three encrypted reports. In the owner tab, import the three notices only.</li>
+<li>Open three separate browser windows or profiles for <a href="./?role=contributor&amp;slot=app-a">Atlas</a>, <a href="./?role=contributor&amp;slot=app-b">Beacon</a> and <a href="./?role=contributor&amp;slot=app-c">Current</a>. Import the same public setup in each. Load the example assignments, encrypt revision 1, and export both files.</li>
+<li>Open the <a href="./?role=evaluator">evaluator</a> in a separate browser window or profile. Import the public setup and the three encrypted reports. In the owner tab, import the three notices only.</li>
 <li>Aggregate ciphertext in the evaluator, export the pooled result, and import it in the owner tab. Verify the two exceptions and the zero net difference.</li>
 <li>In Beacon, load the example correction and encrypt revision 2. Import its report in the evaluator and its notice in the owner. Aggregate and export again. Import the new result in the owner tab and verify 32 matches.</li>
 <li>Export the summary from Close history. It contains exact wei totals and exception counts. It omits receipt identifiers, wallet addresses, assignments, and ciphertexts.</li>
 </ol>
 <h2>Read the totals</h2>
 <p>Unbooked gas is the sum of receipt costs with zero claims. Overbooked gas charges every claim beyond the first at the receipt’s exact cost. Net difference is booked gas minus the original receipt cost. In the example, the reverted operation remains chargeable because the fixture includes its gas cost.</p>
-<p><a href="./trust.html">Trust boundaries and limitations</a></p>
+<p><a href="./trust.html">Trust boundaries and limitations</a> · <a href="https://github.com/alaminvyn/gasdocket/blob/main/output/pdf/GasDocket.pdf">Submission PDF</a></p>
 </main>
 </body>
 </html>

@@ -10,7 +10,7 @@ One frozen manifest lists 1–32 synthetic ERC-4337 operation receipts. Receipt 
 4. The owner checks its independently delivered notices against that snapshot, imports the aggregate, and decrypts locally. BFV plaintext coefficients outside 0–3 and nonzero padding are rejected. With receipt cost (g_i) and pooled count (c_i), gross omissions equal the sum of (g_i) where (c_i=0), and overbookings equal the sum of (g_i(c_i-1)) where (c_i>1). Net difference equals overbookings minus omissions. A higher valid revision replaces the previous report for its slot.
 5. The shareable result exposes exact totals and the number of matched, missing, and multiply reported receipts. It omits receipt IDs, per-receipt assignments, keys, receipts and ciphertexts.
 
-The guided run uses the exact role WASM modules in five browser workers. The separate-browser path sends JSON files between individual app instances. Both exercise the same application protocol.
+The built-in assignments are public synthetic fixtures. For the guided run, the demo controller sends each of three contributor workers only its fixture assignments. The guided run uses the exact role WASM modules in five browser workers. The separate-browser path sends JSON files between individual app instances. Both exercise the same application protocol.
 
 ## Primus dependency
 

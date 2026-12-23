@@ -1,0 +1,77 @@
+{
+  "origin": "https://gasdocket.vercel.app",
+  "timestamp": "2026-12-23T22:51:04.709Z",
+  "checks": [
+    {
+      "workflow": "guided-desktop",
+      "before": {
+        "exceptions": "Exceptions found",
+        "net": "0 wei",
+        "omissions": "20,000,000,000,000 wei"
+      },
+      "after": {
+        "matches": "32/32 receipts matched",
+        "net": "0 wei"
+      },
+      "summaryMatches": true,
+      "overflow": false,
+      "receiptTable": true
+    },
+    {
+      "workflow": "guided-mobile",
+      "before": {
+        "exceptions": "Exceptions found",
+        "net": "0 wei",
+        "omissions": "20,000,000,000,000 wei"
+      },
+      "after": {
+        "matches": "32/32 receipts matched",
+        "net": "0 wei"
+      },
+      "summaryMatches": true,
+      "overflow": false,
+      "receiptTable": true
+    },
+    {
+      "workflow": "manual-1440",
+      "browserPids": [
+        17894,
+        17906,
+        17918,
+        17930,
+        17942
+      ],
+      "exactEqualNetClose": true,
+      "corrected": 32,
+      "staleReportRejected": true,
+      "staleResultRejected": true,
+      "privacyBoundary": true,
+      "overflow": false
+    },
+    {
+      "workflow": "manual-390",
+      "browserPids": [
+        17954,
+        17966,
+        17980,
+        17992,
+        18004
+      ],
+      "exactEqualNetClose": true,
+      "corrected": 32,
+      "staleReportRejected": true,
+      "staleResultRejected": true,
+      "privacyBoundary": true,
+      "overflow": false
+    }
+  ],
+  "wasm": {
+    "owner": "1845d359e8cda6e4b29c5bc8703cd24cfeaf9e0863f6126166279d8bfdc5f8a7",
+    "contributor": "a6bba3790b40c66cbcab99ef09df96d7e620aa94bb06694eb82e86edfb1468ff",
+    "evaluator": "2b7a446e1262ad6447bccc38b975d4a86956474643570060c344b139a754ed7e"
+  },
+  "errors": [],
+  "chrome": "159.0.8154.113",
+  "status": "PASS",
+  "wallMs": 34212
+}

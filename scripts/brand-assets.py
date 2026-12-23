@@ -49,3 +49,13 @@ if font_path.is_file():
     layer.line((65, 477, 151, 477), fill="#8860ff", width=4)
     layer.text((64, 504), "Find what a balanced invoice can hide.", fill="#d9d8eb", font=font(26, False))
     social.save(root / "gasdocket-social.png", optimize=True)
+
+    wordmark = Image.new("RGBA", (640, 148))
+    wordmark_draw = ImageDraw.Draw(wordmark)
+    emblem = canvas.resize((118, 118), Image.Resampling.LANCZOS)
+    wordmark.paste(emblem, (14, 15), emblem)
+    title_font = font(80)
+    wordmark_draw.text((151, 12), "Gas", fill="#191631", font=title_font)
+    advance = wordmark_draw.textlength("Gas", font=title_font)
+    wordmark_draw.text((151 + advance, 12), "Docket", fill="#6644e7", font=title_font)
+    wordmark.save(root / "wordmark.png", optimize=True)

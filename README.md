@@ -30,6 +30,8 @@ The [browser audit](scripts/browser-audit.mjs) uses Playwright and Chrome. Set `
 
 ## Verification and scope
 
+[Release audit](docs/RELEASE-AUDIT.md) · [Production browser checks](docs/production-audit.json) · [Brand assets](public/brand/)
+
 The unit suite covers 128 decrypted position-count combinations, a single-receipt manifest, equal-net exceptions, revision replacement, exact arithmetic and export, stale and malformed packets, and invalid decrypted values. The [feasibility checkpoint](checkpoint/feasibility/README.md) preserves two separate-browser runs, the adapter source, and the dependency lockfile. Production builds use the same [three WASM binaries](public/wasm/) at Primus revision `15eb8a37d10edbfc63164f2474f2ebb0bd490917`.
 
 This release covers one frozen manifest of 1–32 synthetic receipts per close. It reconciles native gas cost in wei and does not post charges or settle funds. The scheme uses experimental parameters. The evaluator and owner must remain separate, and submitters and delivery channels are trusted. See [architecture and security](docs/ARCHITECTURE.md).
