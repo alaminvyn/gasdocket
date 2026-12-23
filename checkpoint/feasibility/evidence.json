@@ -1,0 +1,555 @@
+{
+  "status": "PASS",
+  "startedAtUtc": "2026-12-23T22:31:34.739Z",
+  "primusRevision": "15eb8a37d10edbfc63164f2474f2ebb0bd490917",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.24.0",
+    "site": "local file only"
+  },
+  "wasm": {
+    "owner": {
+      "bytes": 145366,
+      "sha256": "1845d359e8cda6e4b29c5bc8703cd24cfeaf9e0863f6126166279d8bfdc5f8a7"
+    },
+    "contributor": {
+      "bytes": 151824,
+      "sha256": "a6bba3790b40c66cbcab99ef09df96d7e620aa94bb06694eb82e86edfb1468ff"
+    },
+    "evaluator": {
+      "bytes": 141164,
+      "sha256": "2b7a446e1262ad6447bccc38b975d4a86956474643570060c344b139a754ed7e"
+    }
+  },
+  "browsers": [
+    {
+      "id": "owner",
+      "pid": 17097,
+      "chrome": "159.0.8154.113",
+      "startupMs": 403.425083,
+      "blockedRequests": [],
+      "role": "owner",
+      "online": false,
+      "secureContext": true,
+      "instantiateMs": 0.5,
+      "wasmExports": [
+        "memory",
+        "__getrandom_v03_custom",
+        "open_aggregate",
+        "packet_length",
+        "packet_pointer",
+        "reserve",
+        "setup_owner"
+      ],
+      "wasmImports": [
+        "gas_gate.random_fill"
+      ],
+      "roleMethods": [
+        "start",
+        "acceptNotice",
+        "open"
+      ]
+    },
+    {
+      "id": "app-a",
+      "pid": 17111,
+      "chrome": "159.0.8154.113",
+      "startupMs": 311.60358300000007,
+      "blockedRequests": [],
+      "role": "contributor",
+      "online": false,
+      "secureContext": true,
+      "instantiateMs": 0.6000000014901161,
+      "wasmExports": [
+        "memory",
+        "__getrandom_v03_custom",
+        "packet_length",
+        "packet_pointer",
+        "reserve",
+        "seal_report"
+      ],
+      "wasmImports": [
+        "gas_gate.random_fill"
+      ],
+      "roleMethods": [
+        "install",
+        "seal"
+      ]
+    },
+    {
+      "id": "app-b",
+      "pid": 17123,
+      "chrome": "159.0.8154.113",
+      "startupMs": 318.9319169999999,
+      "blockedRequests": [],
+      "role": "contributor",
+      "online": false,
+      "secureContext": true,
+      "instantiateMs": 0.5,
+      "wasmExports": [
+        "memory",
+        "__getrandom_v03_custom",
+        "packet_length",
+        "packet_pointer",
+        "reserve",
+        "seal_report"
+      ],
+      "wasmImports": [
+        "gas_gate.random_fill"
+      ],
+      "roleMethods": [
+        "install",
+        "seal"
+      ]
+    },
+    {
+      "id": "app-c",
+      "pid": 17135,
+      "chrome": "159.0.8154.113",
+      "startupMs": 317.64041599999996,
+      "blockedRequests": [],
+      "role": "contributor",
+      "online": false,
+      "secureContext": true,
+      "instantiateMs": 0.5,
+      "wasmExports": [
+        "memory",
+        "__getrandom_v03_custom",
+        "packet_length",
+        "packet_pointer",
+        "reserve",
+        "seal_report"
+      ],
+      "wasmImports": [
+        "gas_gate.random_fill"
+      ],
+      "roleMethods": [
+        "install",
+        "seal"
+      ]
+    },
+    {
+      "id": "evaluator",
+      "pid": 17147,
+      "chrome": "159.0.8154.113",
+      "startupMs": 336.6658339999999,
+      "blockedRequests": [],
+      "role": "evaluator",
+      "online": false,
+      "secureContext": true,
+      "instantiateMs": 0.7999999970197678,
+      "wasmExports": [
+        "memory",
+        "__getrandom_v03_custom",
+        "packet_length",
+        "packet_pointer",
+        "pool_reports",
+        "reserve",
+        "validate_report"
+      ],
+      "wasmImports": [
+        "gas_gate.random_fill"
+      ],
+      "roleMethods": [
+        "install",
+        "accept",
+        "pool"
+      ]
+    }
+  ],
+  "negativeChecks": [
+    {
+      "label": "missing third contributor prevents close",
+      "message": "page.evaluate: Error: missing contributor"
+    },
+    {
+      "label": "evaluator has no owner-open method",
+      "message": "page.evaluate: TypeError: globalThis.testRole[method] is not a function"
+    },
+    {
+      "label": "contributor has no owner-open method",
+      "message": "page.evaluate: TypeError: globalThis.testRole[method] is not a function"
+    },
+    {
+      "label": "duplicate receipt inside a report",
+      "message": "page.evaluate: Error: unknown or duplicate receipt"
+    },
+    {
+      "label": "unknown receipt inside a report",
+      "message": "page.evaluate: Error: unknown or duplicate receipt"
+    },
+    {
+      "label": "replayed contributor revision",
+      "message": "page.evaluate: Error: stale revision"
+    },
+    {
+      "label": "skipped contributor revision",
+      "message": "page.evaluate: Error: nonsequential revision"
+    },
+    {
+      "label": "malformed claim schema",
+      "message": "page.evaluate: Error: invalid packet schema"
+    },
+    {
+      "label": "malformed base64",
+      "message": "page.evaluate: Error: invalid base64"
+    },
+    {
+      "label": "truncated ciphertext with recomputed transport digest",
+      "message": "page.evaluate: Error: native rejected validate_report"
+    },
+    {
+      "label": "mismatched close binding",
+      "message": "page.evaluate: Error: foreign or stale close binding"
+    },
+    {
+      "label": "mismatched key binding",
+      "message": "page.evaluate: Error: foreign or stale close binding"
+    },
+    {
+      "label": "owner rejects truncated aggregate with recomputed digest",
+      "message": "page.evaluate: Error: native rejected open_aggregate"
+    },
+    {
+      "label": "result digest mismatch",
+      "message": "page.evaluate: Error: result digest mismatch"
+    },
+    {
+      "label": "owner rejects genuine older aggregate after revision notice",
+      "message": "page.evaluate: Error: stale result"
+    },
+    {
+      "label": "owner rejects genuine intermediate aggregate after replacements",
+      "message": "page.evaluate: Error: stale result"
+    }
+  ],
+  "rounds": [
+    {
+      "label": "initial",
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "exceptions": [
+        {
+          "id": "op-00",
+          "count": 0,
+          "wei": "20000000000000"
+        },
+        {
+          "id": "op-31",
+          "count": 2,
+          "wei": "20000000000000"
+        }
+      ],
+      "gas": {
+        "chainWei": "9472744527240497",
+        "bookedWei": "9472744527240497",
+        "omittedWei": "20000000000000",
+        "excessWei": "20000000000000",
+        "netWei": "0"
+      },
+      "matchesIndependentReference": 32,
+      "revisions": [
+        [
+          "app-a",
+          1
+        ],
+        [
+          "app-b",
+          1
+        ],
+        [
+          "app-c",
+          1
+        ]
+      ],
+      "evaluatorMs": 0.30000000447034836,
+      "ownerDecryptMs": 0.20000000298023224,
+      "ciphertextBytes": 1224
+    },
+    {
+      "label": "three-claims",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "exceptions": [
+        {
+          "id": "op-31",
+          "count": 3,
+          "wei": "20000000000000"
+        }
+      ],
+      "gas": {
+        "chainWei": "9472744527240497",
+        "bookedWei": "9512744527240497",
+        "omittedWei": "0",
+        "excessWei": "40000000000000",
+        "netWei": "40000000000000"
+      },
+      "matchesIndependentReference": 32,
+      "revisions": [
+        [
+          "app-a",
+          1
+        ],
+        [
+          "app-b",
+          1
+        ],
+        [
+          "app-c",
+          2
+        ]
+      ],
+      "evaluatorMs": 0.19999999552965164,
+      "ownerDecryptMs": 0,
+      "ciphertextBytes": 1224
+    },
+    {
+      "label": "corrected",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "exceptions": [],
+      "gas": {
+        "chainWei": "9472744527240497",
+        "bookedWei": "9472744527240497",
+        "omittedWei": "0",
+        "excessWei": "0",
+        "netWei": "0"
+      },
+      "matchesIndependentReference": 32,
+      "revisions": [
+        [
+          "app-a",
+          1
+        ],
+        [
+          "app-b",
+          2
+        ],
+        [
+          "app-c",
+          3
+        ]
+      ],
+      "evaluatorMs": 0,
+      "ownerDecryptMs": 0,
+      "ciphertextBytes": 1224
+    }
+  ],
+  "transport": [
+    {
+      "name": "public-close",
+      "bytes": 5427,
+      "sha256": "f4e407b9ee584fd4da3f6cc63567d5c1325680d665168cc678e29a0d8c21467d"
+    },
+    {
+      "name": "app-a-r1-report",
+      "bytes": 1996,
+      "sha256": "b73cb9045f09b38ca9b8aa3c30e69ce333953afa7a8e1306a8505dffd6025aa4"
+    },
+    {
+      "name": "app-a-r1-notice",
+      "bytes": 358,
+      "sha256": "009e978a07e2aaee5a488f822a81a442aef13631b4162faff615135f3a129566"
+    },
+    {
+      "name": "app-b-r1-report",
+      "bytes": 1996,
+      "sha256": "cbbf1076ae96de37a28a1312875f731a8bca5d0b7c793d8d2730753fa683c20e"
+    },
+    {
+      "name": "app-b-r1-notice",
+      "bytes": 358,
+      "sha256": "678df28db0c4d1f5bb9d8841ce4aa7800aef434683d6d595e47777a968e8af55"
+    },
+    {
+      "name": "app-c-r1-report",
+      "bytes": 1996,
+      "sha256": "cb0690fe1748ff6f5d452fa6b62bbd86fe96023bc0e2b14b958eeec8a98381e1"
+    },
+    {
+      "name": "app-c-r1-notice",
+      "bytes": 358,
+      "sha256": "41255e5ab50bc851213b3dacc63bfc3418d0a737be24b9541345225bb69d131b"
+    },
+    {
+      "name": "initial-result",
+      "bytes": 2212,
+      "sha256": "75f93387785cc9f4a70b5ab679a56ef48210320e2eced2c7325a1767ab1a6928"
+    },
+    {
+      "name": "app-c-r2-report",
+      "bytes": 1996,
+      "sha256": "adbc1f0a1c238699a2b07be1ac60514dea4963c4bc6140c21c1f9b2d8eeb7f9a"
+    },
+    {
+      "name": "app-c-r2-notice",
+      "bytes": 358,
+      "sha256": "f2045220617859bac29c883433fe3c48ae0a86aece5bdfbcb1d219684166be4b"
+    },
+    {
+      "name": "three-claims-result",
+      "bytes": 2212,
+      "sha256": "f844493ffeafec2179c9d4aef358c1024e9593a8b672cb0f8e33665f5ca5768b"
+    },
+    {
+      "name": "app-b-r2-report",
+      "bytes": 1996,
+      "sha256": "ca82199186ad0d13098c2d87ec86f071d48216965af3dca738a12f67c3024e8d"
+    },
+    {
+      "name": "app-b-r2-notice",
+      "bytes": 358,
+      "sha256": "1b7673edcb1c1a7f3e366c4f0781a60a0f95b5fab0fffe770187a6cea8caeee7"
+    },
+    {
+      "name": "app-c-r3-report",
+      "bytes": 1996,
+      "sha256": "70623877d52ed9d87369be0de873de97c63d9aa3701da5a1dbd535a68ac6cf0e"
+    },
+    {
+      "name": "app-c-r3-notice",
+      "bytes": 358,
+      "sha256": "5bd2dbdbfe79574dac679abf84563e80079a43dbedc315e9faffa45c5cad357f"
+    },
+    {
+      "name": "corrected-result",
+      "bytes": 2212,
+      "sha256": "61e47b783619ea848b471abcb942cac832b632dce7e2ec944885c75d9d595983"
+    }
+  ],
+  "runtimeMs": {
+    "ownerSetup": 1.8999999985098839,
+    "app-a-r1": {
+      "encryption": 1.7999999970197678,
+      "importValidation": 1.6000000014901161
+    },
+    "app-b-r1": {
+      "encryption": 1.6000000014901161,
+      "importValidation": 0.19999999552965164
+    },
+    "app-c-r1": {
+      "encryption": 1.7000000029802322,
+      "importValidation": 0.20000000298023224
+    },
+    "app-c-r2": {
+      "encryption": 0.29999999701976776,
+      "importValidation": 0.20000000298023224
+    },
+    "app-b-r2": {
+      "encryption": 0.19999999552965164,
+      "importValidation": 0.19999999552965164
+    },
+    "app-c-r3": {
+      "encryption": 0.20000000298023224,
+      "importValidation": 0.20000000298023224
+    },
+    "totalBrowserWall": 1865.4417500000002
+  },
+  "publicContextBytes": 144,
+  "publicKeyBytes": 1216,
+  "freshEncryption": {
+    "sameInputDifferentCiphertext": true,
+    "hashes": [
+      "2a068b40ce19f05ff74c653ea4dd1a660e104b85a724dbe3fad9df864874fc53",
+      "69df9a296694e0e06d35fd60b24df09c0b9d805bdbbdd7e1628d464bc8ca2984"
+    ]
+  },
+  "endedAtUtc": "2026-12-23T22:31:36.605Z"
+}

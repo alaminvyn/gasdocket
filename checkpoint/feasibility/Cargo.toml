@@ -1,0 +1,26 @@
+[package]
+name = "gasdocket-gate"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+owner = []
+contributor = []
+evaluator = []
+
+[dependencies]
+primus_bfv = { path = "primus-fhe/crates/primus_bfv" }
+primus_glwe_rns = { path = "primus-fhe/crates/primus_glwe_rns" }
+primus_modulus = { path = "primus-fhe/crates/primus_modulus" }
+primus_shape = { path = "primus-fhe/crates/primus_shape" }
+rand = "0.10.3"
+getrandom = "0.4.4"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
