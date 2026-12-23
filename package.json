@@ -1,0 +1,12 @@
+{
+  "name": "gasdocket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "audit:browser": "node scripts/browser-audit.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

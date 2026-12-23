@@ -1,0 +1,8 @@
+.DS_Store
+.vercel/
+dist/
+node_modules/
+tmp/
+checkpoint/feasibility/primus-fhe/
+checkpoint/feasibility/target/
+checkpoint/feasibility/*.wasm

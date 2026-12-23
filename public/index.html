@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GasDocket | Confidential Gas Reconciliation</title>
+  <meta name="description" content="Reconcile ERC-4337 gas sponsorship charges with encrypted contributor reports. Find what a balanced total can hide.">
+  <meta name="theme-color" content="#111329">
+  <meta property="og:title" content="GasDocket | Confidential Gas Reconciliation">
+  <meta property="og:description" content="Close the books. Keep the records private.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gasdocket.vercel.app/">
+  <meta property="og:image" content="https://gasdocket.vercel.app/brand/gasdocket-social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./brand/icon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="./brand/icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skiplink" href="#main">Skip to workspace</a>
+  <header class="mast">
+    <div class="container bar">
+      <a class="wordmark" href="./" aria-label="GasDocket Close Studio"><img src="./brand/icon-32.png" alt="" width="32" height="32">Gas<span>Docket</span></a>
+      <nav aria-label="Browser roles" id="roles">
+        <a data-role="owner" href="./">Close Studio</a>
+        <a data-role="contributor" href="?role=contributor">Contributor</a>
+        <a data-role="evaluator" href="?role=evaluator">Evaluator</a>
+      </nav>
+      <button class="text-button replay" type="button" id="replay">Replay Intro</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="workspace"></div>
+    <noscript><p class="container">GasDocket requires JavaScript and WebAssembly to run reconciliation in this browser.</p></noscript>
+  </main>
+  <footer class="foot">
+    <div class="container foot-row">
+      <span>GasDocket <span class="footer-dot"></span> Primus BFV</span>
+      <div><a href="./review.html">Reviewer guide</a><a href="./trust.html">Trust boundaries</a><a href="https://github.com/alaminvyn/gasdocket">Source</a></div>
+    </div>
+  </footer>
+  <dialog class="intro" id="intro" aria-labelledby="intro-title">
+    <div class="intro-top">
+      <span class="intro-label">Illustrative introduction</span>
+      <button class="text-button" id="skip-intro">Skip Intro</button>
+    </div>
+    <div class="intro-stage">
+      <canvas id="intro-canvas" width="980" height="480" aria-hidden="true"></canvas>
+      <div class="intro-brand" id="intro-brand"><img src="./brand/icon-192.png" alt=""><strong>GasDocket</strong></div>
+    </div>
+    <div class="intro-bottom">
+      <div>
+        <p class="eyebrow" id="intro-phase">Three independent reports</p>
+        <h2 id="intro-title">Close the books. Keep the records private.</h2>
+      </div>
+      <button class="button primary" id="launch">Launch Workspace</button>
+    </div>
+    <progress id="intro-progress" value="0" max="1" aria-label="Introduction progress"></progress>
+  </dialog>
+</body>
+</html>

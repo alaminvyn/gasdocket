@@ -1,0 +1,7 @@
+checkpoint/
+docs/
+output/
+scripts/
+tests/
+tmp/
+.git/

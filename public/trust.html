@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust boundaries | GasDocket</title><link rel="stylesheet" href="./styles.css">
+<link rel="icon" href="./brand/icon-32.png" type="image/png">
+</head>
+<body>
+<header class="mast"><div class="container bar"><a class="wordmark" href="./"><img src="./brand/icon-32.png" alt="" width="32" height="32">Gas<span>Docket</span></a></div></header>
+<main class="doc">
+<p class="eyebrow">Architecture and trust</p>
+<h1>What each role sees</h1>
+<p><strong>Owner.</strong> Holds the fresh secret key in an in-memory worker. The owner receives the public manifest, revision notices, and pooled ciphertext. A closed or refreshed tab loses the key. Restart the close and have all contributors encrypt again.</p>
+<p><strong>Contributor.</strong> Receives the public setup and works with its own local assignments. Sends its ciphertext to the evaluator and its revision notice to the owner through trusted channels.</p>
+<p><strong>Evaluator.</strong> Receives public receipt metadata, slot and revision metadata, and ciphertext. Its WASM module adds the three reports and exports a pooled ciphertext. It has neither an owner key nor a decryption method.</p>
+<h2>What the result can establish</h2>
+<p>Primus BFV uses one encrypted polynomial coefficient per receipt. The owner opens the pooled vector and checks that each count is between zero and three. Positions outside the manifest must be zero. Required slots, revision notices, and SHA-256 digests bind the file to the expected close. The application relies on trusted delivery to establish contributor identity.</p>
+<h2>What remains private and what can leak</h2>
+<p>Send individual ciphertexts only to the evaluator. An owner who obtains one, including through evaluator collusion, can decrypt it. The owner can also infer assignments when counts are combined with outside information or when one contributor changes its report. Treat the revision history and exception inspector as internal. The summary deliberately omits per-receipt data.</p>
+<h2>Prototype limits</h2>
+<p>Use synthetic data only. The pinned Primus parameters are experimental test fixtures. There is no proof of truthful or binary contributor input and no independent cryptographic certification of the evaluator’s additions. Packed-count range checks and packet digests are validation and consistency controls. All accounting decisions and corrections remain with the operators.</p>
+<p><a href="./review.html">Reviewer reproduction guide</a></p>
+</main>
+</body>
+</html>
