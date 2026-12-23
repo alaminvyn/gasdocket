@@ -114,6 +114,16 @@ export async function createRole(role, wasmBytes) {
     session = { ...structuredClone(packet), manifest };
   };
 
+  const validatePool = async packet => {
+    fields(packet, ["type", ...tagFields, "snapshot", "ciphertext", "cipherDigest"]);
+    assertBound(packet);
+    if (packet.type !== "result-v1") throw new Error("bad result");
+    if (JSON.stringify(packet.snapshot) !== JSON.stringify(snapshot())) throw new Error("stale result");
+    const ciphertext = toBytes(packet.ciphertext);
+    if (await digest(ciphertext) !== packet.cipherDigest) throw new Error("result digest mismatch");
+    return ciphertext;
+  };
+
   const owner = {
     async start(manifest) {
       if (session) throw new Error("This owner already has an active close.");
@@ -134,13 +144,11 @@ export async function createRole(role, wasmBytes) {
       expectNext(packet);
       records.set(packet.contributor, structuredClone(packet));
     },
+    async inspect(packet) {
+      await validatePool(packet);
+    },
     async open(packet) {
-      fields(packet, ["type", ...tagFields, "snapshot", "ciphertext", "cipherDigest"]);
-      assertBound(packet);
-      if (packet.type !== "result-v1") throw new Error("bad result");
-      if (JSON.stringify(packet.snapshot) !== JSON.stringify(snapshot())) throw new Error("stale result");
-      const ciphertext = toBytes(packet.ciphertext);
-      if (await digest(ciphertext) !== packet.cipherDigest) throw new Error("result digest mismatch");
+      const ciphertext = await validatePool(packet);
       const { bytes, wasmMs } = call("open_aggregate", ciphertext);
       const length = session.manifest.receipts.length;
       if (bytes.length !== MAX_RECEIPTS || bytes.slice(length).some(Boolean)) {

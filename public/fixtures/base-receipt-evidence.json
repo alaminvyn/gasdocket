@@ -1,0 +1,82 @@
+{
+  "chainId": 8453,
+  "rpc": "https://base-rpc.publicnode.com",
+  "entryPoint": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+  "eventSignature": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+  "topic": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+  "finalizedHeadAtCheck": 74383776,
+  "paymaster": "0x777777777777aec03fd955926dbf81597e66834c",
+  "transactions": [
+    {
+      "hash": "0xeeb16e1db72a17de0464f6e3afa289b808e1ccca7de075ea3b2a3c7e47419543",
+      "blockHash": "0xdba92af7c735b23fec4c913e1cff01eef43a3dee77862de8c653c8b313ce4643",
+      "blockNumber": 74383555,
+      "transactionStatus": "0x1",
+      "explorer": "https://basescan.org/tx/0xeeb16e1db72a17de0464f6e3afa289b808e1ccca7de075ea3b2a3c7e47419543",
+      "events": [
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "logIndex": 19,
+          "topics": [
+            "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+            "0xa70f164c651b8dfa1e556eaf190586896d462e65be148bc1e83e43d479193b67",
+            "0x000000000000000000000000ece16b220d47a97930c5d29301568aba3c008ff6",
+            "0x000000000000000000000000777777777777aec03fd955926dbf81597e66834c"
+          ],
+          "data": "0x00000000000000000000000000000000000001a2a526620e000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000024fe27bce18000000000000000000000000000000000000000000000000000000000005fcee",
+          "success": true,
+          "actualGasCostWei": "2542125436440",
+          "actualGasUsed": "392430"
+        }
+      ]
+    },
+    {
+      "hash": "0xc1754cb6f75fb2e420f6e7043556f29ab17487a04e8f577c9decafea99f7aab5",
+      "blockHash": "0xa092ba45ea91cf0c48e3648866d68c42ab9011864c1f7c32dc3b524bb341cccf",
+      "blockNumber": 74383589,
+      "transactionStatus": "0x1",
+      "explorer": "https://basescan.org/tx/0xc1754cb6f75fb2e420f6e7043556f29ab17487a04e8f577c9decafea99f7aab5",
+      "events": [
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "logIndex": 46,
+          "topics": [
+            "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+            "0x30e05f0fa93a18c7853d197ecff99e4916c3e375f318c2491c50c61ba50eb183",
+            "0x0000000000000000000000006897a6523119f1221e70e6afb9ec5483d091852b",
+            "0x000000000000000000000000777777777777aec03fd955926dbf81597e66834c"
+          ],
+          "data": "0x000000000000000072ab7a2e4f118fe8bbdb8e8e9d471db30000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000108fa186460000000000000000000000000000000000000000000000000000000000002a368",
+          "success": true,
+          "actualGasCostWei": "1138067268704",
+          "actualGasUsed": "172904"
+        }
+      ]
+    },
+    {
+      "hash": "0x28609be99d816c7c6b4cccb6b7b6fce97f40d9af56dab85132781df82c7b444b",
+      "blockHash": "0x5ae03a880d05313042ccdd1736d5fbbe36df2da3aeb95aa51d1c0eb5abbe0da7",
+      "blockNumber": 74383590,
+      "transactionStatus": "0x1",
+      "explorer": "https://basescan.org/tx/0x28609be99d816c7c6b4cccb6b7b6fce97f40d9af56dab85132781df82c7b444b",
+      "events": [
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "logIndex": 26,
+          "topics": [
+            "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+            "0xc0bdfc633b1acf984ca99f035f31c85cd5057a95a32ca00185f89e2c325f3598",
+            "0x00000000000000000000000054c11a6185907bc464fa6aca0901aea9dbdd08fe",
+            "0x000000000000000000000000777777777777aec03fd955926dbf81597e66834c"
+          ],
+          "data": "0xf3c98f388251279853056b08482e494673d1ba15afa7cac600000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000001c643e43cd0000000000000000000000000000000000000000000000000000000000004bfe9",
+          "success": true,
+          "actualGasCostWei": "1951054183632",
+          "actualGasUsed": "311273"
+        }
+      ]
+    }
+  ],
+  "checkedAtUtc": "2026-12-23T23:29:38Z",
+  "method": "Public read-only eth_chainId, finalized block, eth_getLogs, and eth_getTransactionReceipt. Selected logs matched their exact receipt log at collection."
+}

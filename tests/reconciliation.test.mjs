@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createRole } from '../public/engine.mjs';
 import { exampleClaims, makeExample, makeSummary, validateManifest, formatEth, slots } from '../public/model.mjs';
+import { baseReceiptEvidence, makeBaseExample } from '../public/receipt-fixture.mjs';
+import { closeMilestones, matchingRevisions, matchesReceiptFilter, receiptState } from '../public/close.mjs';
 
 Object.defineProperty(globalThis, 'isSecureContext', { value: true, configurable: true });
 const binaries = {};
@@ -64,6 +66,7 @@ test('equal-net exceptions, revision replacement and minimized exact export', as
   await assert.rejects(close.evaluator.pool(), /missing contributor/);
   for (let party = 0; party < 3; party++) await close.send(party, 1, exampleClaims(manifest, ids[party]));
   const initial = (await close.evaluator.pool()).packet;
+  await close.owner.inspect(initial);
   const before = await close.owner.open(initial);
   assert.deepEqual(before.exceptions.map(row => [row.id, row.count]), [['op-00', 0], ['op-31', 2]]);
   assert.deepEqual(before.gas, {
@@ -74,15 +77,90 @@ test('equal-net exceptions, revision replacement and minimized exact export', as
   await close.send(1, 2, exampleClaims(manifest, 'app-b', true));
   await assert.rejects(close.evaluator.accept(originalBeacon.report), /stale revision/);
   assert.throws(() => close.owner.acceptNotice(originalBeacon.notice), /stale revision/);
+  await assert.rejects(close.owner.inspect(initial), /stale result/);
   await assert.rejects(close.owner.open(initial), /stale result/);
   const after = await close.owner.open((await close.evaluator.pool()).packet);
   assert.ok(after.counts.every(count => count === 1));
-  const exportData = makeSummary(close.setup, after, before);
-  assert.equal(exportData.status, 'reconciled');
+  assert.equal(makeSummary(close.setup, after, before).status, 'review-pending');
+  const exportData = makeSummary(close.setup, after, before, true);
+  assert.equal(exportData.status, 'ready-for-human-sign-off');
   assert.equal(exportData.baseline.exactWei.excessWei, '20000000000000');
   assert.equal(exportData.result.counts.matched, 32);
   const summary = JSON.stringify(exportData);
   for (const item of ['op-00', 'op-31', 'app-b', 'ciphertext', 'publicKey']) assert.ok(!summary.includes(item));
+});
+
+test('close milestones require current revisions, review, resolution and explicit preparation', () => {
+  const state = { accept: new Map(), results: [] };
+  const done = () => closeMilestones(state).map(step => Boolean(step.done));
+  assert.deepEqual(done(), [false, false, false, false, false, false, false]);
+  state.draft = true;
+  assert.deepEqual(done(), [true, false, false, false, false, false, false]);
+  state.setup = {};
+  const snapshot = ids.map((id, index) => [id, 1, 'digest-' + index]);
+  for (const [id, revision, cipherDigest] of snapshot) state.accept.set(id, { revision, cipherDigest });
+  assert.deepEqual(done(), [true, true, false, false, false, false, false]);
+  state.pool = { snapshot, cipherDigest: 'pool' };
+  state.results.push({ snapshot, digest: 'pool', exceptions: [{}] });
+  assert.deepEqual(done(), [true, true, true, true, false, false, false]);
+  state.reviewed = true;
+  assert.deepEqual(done(), [true, true, true, true, true, false, false]);
+  state.results.push({ snapshot, digest: 'pool', exceptions: [] });
+  assert.deepEqual(done(), [true, true, true, true, true, true, false]);
+  state.signoff = true;
+  assert.ok(done().every(Boolean));
+  state.accept.set(ids[1], { revision: 1, cipherDigest: 'different' });
+  assert.equal(matchingRevisions(snapshot, state.accept), false);
+  assert.deepEqual(done(), [true, true, false, false, false, false, false]);
+  assert.equal(receiptState(1, 0), 'resolved');
+  assert.equal(receiptState(1, 2), 'resolved');
+  assert.ok(matchesReceiptFilter('missing', 0, 1));
+  assert.ok(matchesReceiptFilter('duplicate', 2, 1));
+  assert.ok(matchesReceiptFilter('resolved', 1, 2));
+  assert.equal(matchesReceiptFilter('resolved', 1, 1), false);
+});
+
+test('frozen Base logs and private synthetic reports reproduce exact receipt costs', async () => {
+  const fixture = makeBaseExample();
+  const { entryPoint, paymaster, topic, finalizedHeadAtCheck, transactions } = baseReceiptEvidence;
+  assert.equal(fixture.chainId, 8453);
+  assert.deepEqual(validateManifest(fixture), fixture);
+  const altered = structuredClone(fixture);
+  altered.receipts[0].wei = '1';
+  assert.throws(() => validateManifest(altered));
+  for (const [index, transaction] of transactions.entries()) {
+    const [log] = transaction.events;
+    const receipt = fixture.receipts[index];
+    const words = log.data.slice(2).match(/.{64}/g).map(word => BigInt('0x' + word));
+    assert.equal(transaction.transactionStatus, '0x1');
+    assert.ok(transaction.blockNumber < finalizedHeadAtCheck);
+    assert.equal(log.address, entryPoint);
+    assert.equal(log.topics[0], topic);
+    assert.equal('0x' + log.topics[3].slice(-40), paymaster);
+    assert.equal(receipt.userOpHash, log.topics[1]);
+    assert.equal(receipt.transaction, transaction.hash);
+    assert.equal(receipt.logIndex, log.logIndex);
+    assert.equal(receipt.success, words[1] === 1n);
+    assert.equal(receipt.wei, String(words[2]));
+    assert.equal(log.actualGasUsed, String(words[3]));
+  }
+  const close = await openCase(fixture);
+  const claims = ids.map(id => exampleClaims(fixture, id));
+  for (const [index, selection] of claims.entries()) await close.send(index, 1, selection);
+  const before = await close.owner.open((await close.evaluator.pool()).packet);
+  assert.deepEqual(before.counts, [0, 1, 2]);
+  assert.deepEqual(before.gas, { ...Object.fromEntries(Object.entries(reference(fixture.receipts, claims))
+    .filter(([key]) => key !== 'counts')), omittedWei: '2542125436440', excessWei: '1951054183632' });
+  assert.equal(before.gas.chainWei, '5631246888776');
+  assert.equal(before.gas.netWei, '-591071252808');
+  await close.send(1, 2, exampleClaims(fixture, 'app-b', true));
+  const after = await close.owner.open((await close.evaluator.pool()).packet);
+  assert.deepEqual(after.counts, [1, 1, 1]);
+  assert.equal(after.gas.netWei, '0');
+  const summary = JSON.stringify(makeSummary(close.setup, after, before, true));
+  for (const item of ['base-op-', 'userOpHash', 'app-b', 'ciphertext', 'publicKey', transactions[0].hash]) {
+    assert.ok(!summary.includes(item));
+  }
 });
 
 test('wrong session, malformed reports, duplicate slot and unauthenticated input checks', async () => {

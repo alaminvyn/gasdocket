@@ -10,24 +10,24 @@
 <main class="doc">
 <p class="eyebrow">Review GasDocket</p>
 <h1>Reproduce a close</h1>
-<p>The synthetic receipt manifest uses the structure of ERC-4337 operation events. The IDs, gas costs, and contributor assignments are fixtures. No live chain evidence is checked.</p>
 <h2>Guided close</h2>
 <ol>
 <li>In <a href="./">Close Studio</a>, launch the workspace and select <strong>Run guided close</strong>.</li>
-<li>Confirm that the missing and duplicated receipts each account for 20,000,000,000,000 wei. The net difference is zero. Select <strong>op-00</strong> and <strong>op-31</strong> to inspect each receipt.</li>
-<li>Select <strong>Apply Beacon correction</strong>. Beacon revision 2 replaces revision 1. All 32 receipts match, and the original close remains visible in the history.</li>
+<li>Use <strong>Missing</strong> and <strong>Duplicate</strong> to inspect <strong>op-00</strong> and <strong>op-31</strong>. Each accounts for 20,000,000,000,000 wei. The net difference is zero.</li>
+<li>Select <strong>Mark result reviewed</strong>, then <strong>Apply Beacon correction</strong>. All 32 receipts match. The <strong>Resolved</strong> filter shows the two count changes, 0 → 1 and 2 → 1.</li>
+<li>Review the corrected result, select <strong>Prepare sign-off</strong>, and export the minimized report.</li>
 </ol>
 <h2>Separate-browser file handoff</h2>
 <ol>
-<li>Open <a href="./">Close Studio</a>, select <strong>Create encrypted close</strong>, then <strong>Export public setup</strong>. Keep that owner tab open.</li>
+<li>Open <a href="./">Close Studio</a>, select <strong>Create close session</strong>, then <strong>Lock manifest &amp; create key</strong>. Export the public setup. Keep the owner tab open.</li>
 <li>Open three separate browser windows or profiles for <a href="./?role=contributor&amp;slot=app-a">Atlas</a>, <a href="./?role=contributor&amp;slot=app-b">Beacon</a> and <a href="./?role=contributor&amp;slot=app-c">Current</a>. Import the same public setup in each. Load the example assignments, encrypt revision 1, and export both files.</li>
-<li>Open the <a href="./?role=evaluator">evaluator</a> in a separate browser window or profile. Import the public setup and the three encrypted reports. In the owner tab, import the three notices only.</li>
-<li>Aggregate ciphertext in the evaluator, export the pooled result, and import it in the owner tab. Verify the two exceptions and the zero net difference.</li>
-<li>In Beacon, load the example correction and encrypt revision 2. Import its report in the evaluator and its notice in the owner. Aggregate and export again. Import the new result in the owner tab and verify 32 matches.</li>
-<li>Export the summary from Close history. It contains exact wei totals and exception counts. It omits receipt identifiers, wallet addresses, assignments, and ciphertexts.</li>
+<li>Open the <a href="./?role=evaluator">evaluator</a> in a separate profile. Import the public setup and the three encrypted reports. Send the three notices to the owner.</li>
+<li>Aggregate ciphertext in the evaluator and export the pool. Import it in the owner tab, select <strong>Decrypt pooled result</strong>, verify the exceptions, and mark the result reviewed.</li>
+<li>In Beacon, load the correction and encrypt revision 2. Send its report to the evaluator and notice to the owner. The previous review becomes stale. Re-aggregate, import and decrypt the new pool, then verify all 32 receipts match before preparing sign-off.</li>
 </ol>
-<h2>Read the totals</h2>
-<p>Unbooked gas is the sum of receipt costs with zero claims. Overbooked gas charges every claim beyond the first at the receipt’s exact cost. Net difference is booked gas minus the original receipt cost. In the example, the reverted operation remains chargeable because the fixture includes its gas cost.</p>
+<h2 id="base-receipts">Historical Base receipt example</h2>
+<p>From the start screen, choose <strong>Run Base receipt example</strong>. The three receipts are historical EntryPoint v0.7 events on Base. Their recorded gas costs sum to 5,631,246,888,776 wei. The billing assignments are synthetic. Beacon revision 2 corrects the count vector from [0, 1, 2] to [1, 1, 1].</p>
+<p>The fixture was checked at collection against the chain ID, finalized block height, and exact transaction receipt logs. GasDocket loads a frozen local copy. Read the <a href="./fixtures/base-receipt-evidence.json">raw event evidence</a> and <a href="https://github.com/alaminvyn/gasdocket/blob/main/docs/BASE-RECEIPTS.md">verification notes and transaction links</a>.</p>
 <p><a href="./trust.html">Trust boundaries and limitations</a> · <a href="https://github.com/alaminvyn/gasdocket/blob/main/output/pdf/GasDocket.pdf">Submission PDF</a></p>
 </main>
 </body>

@@ -1,3 +1,5 @@
+import { makeBaseExample } from './receipt-fixture.mjs';
+
 export const slots = Object.freeze([
   { id: 'app-a', name: 'Atlas', color: 'violet' },
   { id: 'app-b', name: 'Beacon', color: 'blue' },
@@ -7,6 +9,13 @@ export const MAX_RECEIPTS = 32;
 export const MAX_FILE = 48 * 1024;
 
 export function validateManifest(value) {
+  if (value?.source === 'base-history') {
+    const known = makeBaseExample();
+    if (JSON.stringify(value) !== JSON.stringify(known)) {
+      throw Error('Use the published Base fixture to label receipts as historical.');
+    }
+    return known;
+  }
   if (value?.type !== 'gasdocket-manifest-v1' || value?.source !== 'synthetic' ||
       typeof value.name !== 'string' || !value.name.trim() || value.name.length > 80 ||
       !Number.isSafeInteger(value.chainId) || value.chainId < 1 ||
@@ -57,15 +66,25 @@ export function makeExample() {
   });
 }
 
+export function isExampleManifest(manifest) {
+  const fingerprint = JSON.stringify(manifest);
+  return fingerprint === JSON.stringify(makeExample()) || fingerprint === JSON.stringify(makeBaseExample());
+}
+
 export function exampleClaims(manifest, slot, corrected = false) {
-  const example = makeExample();
-  if (JSON.stringify(manifest) !== JSON.stringify(example)) {
-    throw Error('The example assignments require the built-in receipt manifest.');
+  if (!isExampleManifest(manifest)) {
+    throw Error('Example assignments require a built-in manifest.');
   }
-  const receipts = example.receipts.map(row => row.id);
-  if (slot === 'app-a') return [...receipts.slice(1, 11), receipts[31]];
-  if (slot === 'app-b') return [...receipts.slice(11, 21), receipts[corrected ? 0 : 31]];
-  if (slot === 'app-c') return receipts.slice(21, 31);
+  const receipts = manifest.receipts.map(row => row.id);
+  if (manifest.source === 'base-history') {
+    if (slot === 'app-a') return [receipts.at(-1)];
+    if (slot === 'app-b') return [corrected ? receipts[0] : receipts.at(-1)];
+    if (slot === 'app-c') return receipts.slice(1, -1);
+  } else {
+    if (slot === 'app-a') return [...receipts.slice(1, 11), receipts[31]];
+    if (slot === 'app-b') return [...receipts.slice(11, 21), receipts[corrected ? 0 : 31]];
+    if (slot === 'app-c') return receipts.slice(21, 31);
+  }
   throw Error('Choose a contributor slot.');
 }
 
@@ -87,14 +106,16 @@ export function formatEth(value, decimals = 5) {
   const amount = BigInt(value);
   const positive = amount < 0n ? -amount : amount;
   const digits = positive.toString().padStart(19, '0');
-  const fraction = digits.slice(-18).slice(0, decimals).replace(/0+$/, '');
-  if (positive > 0n && digits.slice(0, -18) === '0' && !fraction) return '< 0.' + '0'.repeat(decimals - 1) + '1 ETH';
-  return (amount < 0n ? '−' : '') + digits.slice(0, -18) + (fraction ? '.' + fraction : '') + ' ETH';
+  const whole = digits.slice(0, -18);
+  const decimal = digits.slice(-18);
+  const first = decimal.search(/[1-9]/);
+  const precision = whole === '0' && first >= 0 ? Math.max(decimals, first + 3) : decimals;
+  const fraction = decimal.slice(0, precision).replace(/0+$/, '');
+  return (amount < 0n ? '−' : '') + whole + (fraction ? '.' + fraction : '') + ' ETH';
 }
 
-export function makeSummary(session, current, baseline) {
+export function makeSummary(session, current, baseline, readyForHumanSignOff) {
   const fold = (result) => ({
-    source: 'synthetic',
     counts: {
       receipts: result.counts.length,
       matched: result.counts.filter(count => count === 1).length,
@@ -105,10 +126,16 @@ export function makeSummary(session, current, baseline) {
   });
   return {
     type: 'gasdocket-reconciliation-v1',
-    status: current.exceptions.length ? 'exceptions-open' : 'reconciled',
-    scope: { source: 'synthetic', chainId: session.manifest.chainId, manifestDigest: session.manifestDigest },
+    status: current.exceptions.length ? 'exceptions-open' :
+      readyForHumanSignOff ? 'ready-for-human-sign-off' : 'review-pending',
+    scope: {
+      receiptSource: session.manifest.source,
+      assignmentSource: 'synthetic',
+      chainId: session.manifest.chainId,
+      manifestDigest: session.manifestDigest,
+    },
     result: fold(current),
     baseline: baseline && baseline !== current ? fold(baseline) : null,
-    limitations: 'Aggregate result from declared synthetic reports. This summary does not identify a contributor or certify remote computation.',
+    limitations: 'Prepared for human review from synthetic billing assignments. Contributor attribution and independent certification of remote computation are unavailable.',
   };
 }

@@ -84,9 +84,14 @@ async function upload(tab, field, payload) {
 }
 const fixture = JSON.parse(await readFile(new URL('../checkpoint/feasibility/transport/public-close.json', import.meta.url))).manifest;
 const expected = {
-  original: { exceptions: 'Exceptions found', net: '0 wei', omissions: '20,000,000,000,000 wei' },
+  original: { exceptions: '2 unresolved exceptions', net: '0 wei', omissions: '20,000,000,000,000 wei', overbookings: '20,000,000,000,000 wei' },
   corrected: { matches: '32/32 receipts matched', net: '0 wei' },
 };
+
+async function milestones(tab, completed) {
+  assert.equal(await tab.locator('.milestones [data-complete="true"]').count(), completed);
+  if (completed < 7) assert.equal(await tab.locator('.milestones [aria-current="step"]').getAttribute('data-milestone'), String(completed + 1));
+}
 
 async function guided(view, prefix, screenshots) {
   const { tab } = view;
@@ -106,14 +111,24 @@ async function guided(view, prefix, screenshots) {
   }
   await click(tab, 'demo-start');
   await visible(tab, '.totals');
-  assert.match(await tab.locator('.totals').innerText(), /Exceptions found/);
+  assert.match(await tab.locator('.totals').innerText(), /2 unresolved exceptions/);
+  await milestones(tab, 4);
   assert.equal(await tab.locator('.receipt.missing').count(), 1);
   assert.equal(await tab.locator('.receipt.duplicate').count(), 1);
   assert.match(await tab.locator('.total-value.net').innerText(), /\b0 wei/);
   assert.match(await tab.locator('.total-value.missing').innerText(), /20,000,000,000,000 wei/);
   assert.match(await tab.locator('.total-value.duplicate').innerText(), /20,000,000,000,000 wei/);
-  await tab.getByRole('button', {name: 'op-31, Duplicate'}).click();
-  assert.match(await tab.locator('.inspector').innerText(), /op-31[\s\S]*2 · Duplicate/);
+  await tab.locator('#filter-missing').click();
+  assert.equal(await tab.locator('.receipt').count(), 1);
+  await visible(tab, '.receipt.missing');
+  await tab.locator('#filter-duplicate').click();
+  assert.equal(await tab.locator('.receipt').count(), 1);
+  await visible(tab, '.receipt.duplicate');
+  await tab.locator('#filter-all').click();
+  await tab.getByRole('button', {name: 'op-31, Unresolved · duplicate'}).click();
+  assert.match(await tab.locator('.inspector').innerText(), /op-31[\s\S]*Unresolved · duplicate[\s\S]*Claim count\s+2/);
+  await click(tab, 'review-result');
+  await milestones(tab, 5);
   await overflow(tab);
   if (screenshots) {
     await tab.evaluate(() => window.scrollTo(0, 0));
@@ -122,12 +137,20 @@ async function guided(view, prefix, screenshots) {
   await tab.locator('#receipt-table summary').click();
   assert.equal(await tab.locator('#receipt-table tbody tr').count(), fixture.receipts.length);
   await click(tab, 'demo-correct');
-  await tab.getByText('Close reconciled', { exact: true }).waitFor();
-  assert.equal(await tab.locator('.receipt.matched').count(), 32);
-  assert.match(await tab.locator('.delta-note').innerText(), /2 fewer exceptions/);
+  await tab.getByText('All receipts match', { exact: true }).waitFor();
+  await milestones(tab, 4);
+  assert.equal(await tab.locator('.receipt.matched, .receipt.resolved').count(), 32);
+  await tab.locator('#filter-resolved').click();
+  assert.equal(await tab.locator('.receipt.resolved').count(), 2);
+  assert.match(await tab.locator('.receipt-map').innerText(), /0 → 1[\s\S]*2 → 1/);
   assert.equal(await tab.locator('#receipt-table').getAttribute('open'), '');
+  await click(tab, 'review-result');
+  await milestones(tab, 6);
+  assert.equal(await tab.locator('#action-download-summary').count(), 0);
+  await click(tab, 'prepare-signoff');
+  await milestones(tab, 7);
   const summary = JSON.parse((await packet(tab, 'download-summary')).buffer.toString());
-  assert.equal(summary.status, 'reconciled');
+  assert.equal(summary.status, 'ready-for-human-sign-off');
   assert.equal(summary.baseline.exactWei.omittedWei, '20000000000000');
   assert.equal(summary.baseline.exactWei.excessWei, '20000000000000');
   assert.equal(summary.result.counts.matched, 32);
@@ -135,11 +158,36 @@ async function guided(view, prefix, screenshots) {
   assert.ok(!JSON.stringify(summary).includes('op-31'));
   await overflow(tab);
   if (screenshots && prefix === 'desktop') {
+    await tab.locator('#receipt-table summary').click();
     await tab.evaluate(() => window.scrollTo(0, 0));
     await shoot(tab, 'corrected', true);
   }
   evidence.checks.push({ workflow: 'guided-' + prefix, before: expected.original,
-    after: expected.corrected, summaryMatches: true, overflow: false, receiptTable: true });
+    after: expected.corrected, summaryMatches: true, overflow: false, receiptTable: true,
+    filters: true, originalVsCorrected: ['0 → 1', '2 → 1'], signOffPreparation: true });
+}
+
+async function baseExample() {
+  const view = await page('', large, { reducedMotion: 'reduce' });
+  const { tab } = view;
+  await tab.locator('#skip-intro').click();
+  await click(tab, 'demo-base');
+  await visible(tab, '.totals');
+  assert.match(await tab.locator('.scope-line').innerText(), /Historical Base receipts · synthetic assignments/);
+  assert.match(await tab.locator('.total-value.net').innerText(), /-591,071,252,808 wei/);
+  assert.match(await tab.locator('.total-value.missing').innerText(), /2,542,125,436,440 wei/);
+  assert.match(await tab.locator('.total-value.duplicate').innerText(), /1,951,054,183,632 wei/);
+  assert.match(await tab.locator('.inspector a').getAttribute('href'), /basescan.org\/tx\/0xeeb16e1/);
+  const original = JSON.parse((await packet(tab, 'download-summary')).buffer.toString());
+  assert.equal(original.result.exactWei.chainWei, '5631246888776');
+  await tab.evaluate(() => window.scrollTo(0, 0));
+  await shoot(tab, 'base-receipts');
+  await click(tab, 'demo-correct');
+  await tab.getByText('All receipts match', { exact: true }).waitFor();
+  assert.equal(await tab.locator('.receipt.matched, .receipt.resolved').count(), 3);
+  assert.match(await tab.locator('.total-value.net').innerText(), /\b0 wei/);
+  evidence.checks.push({ workflow: 'base-history', exactWei: original.result.exactWei, corrected: 3 });
+  await close(view);
 }
 
 async function separateBrowser(viewport, capture = false) {
@@ -149,7 +197,10 @@ async function separateBrowser(viewport, capture = false) {
   assert.ok(await tab.locator('#launch').isEnabled());
   await tab.locator('#skip-intro').click();
   await click(tab, 'manual-start');
+  await milestones(tab, 1);
+  await click(tab, 'manual-lock');
   await visible(tab, '#action-download-setup');
+  await milestones(tab, 2);
   const setup = await packet(tab, 'download-setup');
   const authors = [];
   for (const id of ['app-a', 'app-b', 'app-c']) {
@@ -191,7 +242,13 @@ async function separateBrowser(viewport, capture = false) {
   const result = await packet(evaluator.tab, 'download-result');
   if (capture) await shoot(evaluator.tab, 'evaluator');
   await upload(tab, 'result', result);
-  await tab.getByText('Exceptions found', { exact: true }).waitFor();
+  await visible(tab, '#action-owner-open');
+  await milestones(tab, 4);
+  assert.equal(await tab.locator('.totals').count(), 0);
+  await click(tab, 'owner-open');
+  await tab.getByText('2 unresolved exceptions', { exact: true }).waitFor();
+  await click(tab, 'review-result');
+  await milestones(tab, 5);
   assert.equal(await tab.locator('.receipt.missing').count(), 1);
   assert.equal(await tab.locator('.receipt.duplicate').count(), 1);
   await upload(evaluator.tab, 'report', encrypted[1]);
@@ -207,16 +264,25 @@ async function separateBrowser(viewport, capture = false) {
   assert.equal(await evaluator.tab.locator('#action-download-result').count(), 0);
   await upload(tab, 'notice', correctedNotice);
   await tab.getByText(/revision 2 notice accepted/).waitFor();
+  await milestones(tab, 2);
+  await visible(tab, '.stale-result');
+  assert.equal(await tab.locator('.totals, #action-download-summary, #action-review-result, #action-prepare-signoff').count(), 0);
   await upload(tab, 'result', result);
   await tab.getByRole('alert').getByText(/current revision notices/).waitFor();
   await click(evaluator.tab, 'pool');
   await visible(evaluator.tab, '#action-download-result');
   await upload(tab, 'result', await packet(evaluator.tab, 'download-result'));
-  await tab.getByText('Close reconciled', { exact: true }).waitFor();
-  assert.equal(await tab.locator('.receipt.matched').count(), 32);
+  await visible(tab, '#action-owner-open');
+  await click(tab, 'owner-open');
+  await tab.getByText('All receipts match', { exact: true }).waitFor();
+  assert.equal(await tab.locator('.receipt.matched, .receipt.resolved').count(), 32);
+  await click(tab, 'review-result');
+  await click(tab, 'prepare-signoff');
+  await milestones(tab, 7);
   await Promise.all([tab, evaluator.tab].map(overflow));
   evidence.checks.push({ workflow: 'manual-' + viewport.width, browserPids: pids, exactEqualNetClose: true,
-    corrected: 32, staleReportRejected: true, staleResultRejected: true, privacyBoundary: true, overflow: false });
+    corrected: 32, staleReportRejected: true, staleResultRejected: true, privacyBoundary: true, overflow: false,
+    noticeInvalidatesPriorReview: true, importBeforeDecrypt: true, signOffPreparation: true });
   await close(owner, ...authors, evaluator);
 }
 
@@ -237,6 +303,7 @@ try {
   const mobile = await page('', small, { reducedMotion: 'reduce', isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await guided(mobile, 'mobile', true);
   await close(mobile);
+  await baseExample();
   await separateBrowser(large, true);
   await separateBrowser(small);
   assert.deepEqual(evidence.errors, []);

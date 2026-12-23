@@ -9,11 +9,13 @@ GasDocket reconciles ERC-4337 gas sponsorship charges across three independently
 ## Reproduce the defining case
 
 1. Open **Close Studio** and pick **Run guided close**. Primus evaluates three synthetic billing reports in separate browser workers.
-2. Inspect **op-00** and **op-31**. One is missing and one is charged twice. Each costs **20,000,000,000,000 wei**. The aggregate invoice net difference is zero.
-3. Pick **Apply Beacon correction**. Revision 2 replaces revision 1. All **32 receipts** match.
-4. Export the summary to compare the two closes. It contains exact wei totals and aggregate counts. Receipt IDs and private assignments stay out of the summary.
+2. Filter **Missing** and **Duplicate** to find **op-00** and **op-31**. Each costs **20,000,000,000,000 wei**. The net difference is zero. Mark the result reviewed.
+3. Pick **Apply Beacon correction**. Revision 2 replaces revision 1. All **32 receipts** match. The **Resolved** filter shows **0 → 1** and **2 → 1**.
+4. Review the corrected result, select **Prepare sign-off**, and export the report. It includes baseline and current exact wei totals and pooled counts by category.
 
-The [separate-browser reviewer guide](https://gasdocket.vercel.app/review.html) exercises the same Primus modules through real setup, report, revision notice, and pooled-result file handoffs. The built-in receipts and claims are synthetic. GasDocket does not query or authenticate blockchain records.
+The separate-browser path uses the same Primus modules with setup, report, revision notice, and pooled-result file handoffs. A replacement notice invalidates the prior pool and review until the owner opens the refreshed aggregate. [Reviewer guide](https://gasdocket.vercel.app/review.html)
+
+**Run Base receipt example** reconciles three historical ERC-4337 operation receipts totaling **5,631,246,888,776 wei** with synthetic billing assignments. GasDocket loads the frozen fixture locally. [Collection evidence and transaction links](docs/BASE-RECEIPTS.md)
 
 ## Run locally
 
@@ -32,8 +34,8 @@ The [browser audit](scripts/browser-audit.mjs) uses Playwright and Chrome. Set `
 
 [Release audit](docs/RELEASE-AUDIT.md) · [Production browser checks](docs/production-audit.json) · [Brand assets](public/brand/)
 
-The unit suite covers 128 decrypted position-count combinations, a single-receipt manifest, equal-net exceptions, revision replacement, exact arithmetic and export, stale and malformed packets, and invalid decrypted values. The [feasibility checkpoint](checkpoint/feasibility/README.md) preserves two separate-browser runs, the adapter source, and the dependency lockfile. Production builds use the same [three WASM binaries](public/wasm/) at Primus revision `15eb8a37d10edbfc63164f2474f2ebb0bd490917`.
+The eight local tests cover 128 decrypted position-count combinations, a single-receipt manifest, equal-net exceptions, revision replacement, milestone invalidation, Base log decoding, exact arithmetic and export, and packet errors. The feasibility checkpoint preserves two separate-browser runs, the adapter source, and the dependency lockfile. Production uses the same three WASM binaries at Primus revision `15eb8a37d10edbfc63164f2474f2ebb0bd490917`. [Feasibility evidence](checkpoint/feasibility/README.md) · [WASM binaries](public/wasm/)
 
-This release covers one frozen manifest of 1–32 synthetic receipts per close. It reconciles native gas cost in wei and does not post charges or settle funds. The scheme uses experimental parameters. The evaluator and owner must remain separate, and submitters and delivery channels are trusted. See [architecture and security](docs/ARCHITECTURE.md).
+The prototype handles one frozen manifest of 1–32 receipts and three contributor slots per close. Human sign-off and downstream accounting remain outside the app. The BFV parameters are experimental. The owner and evaluator must remain separate, and the protocol relies on honest contributors and trusted file delivery. [Architecture and security](docs/ARCHITECTURE.md)
 
-[Desktop](docs/screenshots/desktop.png) · [Mobile](docs/screenshots/mobile.png) · [Introduction](docs/screenshots/introduction.png) · [Contributor](docs/screenshots/contributor.png) · [Evaluator](docs/screenshots/evaluator.png) · [Corrected close](docs/screenshots/corrected.png)
+[Desktop](docs/screenshots/desktop.png) · [Mobile](docs/screenshots/mobile.png) · [Introduction](docs/screenshots/introduction.png) · [Contributor](docs/screenshots/contributor.png) · [Evaluator](docs/screenshots/evaluator.png) · [Corrected close](docs/screenshots/corrected.png) · [Base receipts](docs/screenshots/base-receipts.png)
