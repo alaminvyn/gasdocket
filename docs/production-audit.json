@@ -1,13 +1,14 @@
 {
   "origin": "https://gasdocket.vercel.app",
-  "timestamp": "2026-12-23T22:51:04.709Z",
+  "timestamp": "2026-12-23T23:40:41.816Z",
   "checks": [
     {
       "workflow": "guided-desktop",
       "before": {
-        "exceptions": "Exceptions found",
+        "exceptions": "2 unresolved exceptions",
         "net": "0 wei",
-        "omissions": "20,000,000,000,000 wei"
+        "omissions": "20,000,000,000,000 wei",
+        "overbookings": "20,000,000,000,000 wei"
       },
       "after": {
         "matches": "32/32 receipts matched",
@@ -15,14 +16,21 @@
       },
       "summaryMatches": true,
       "overflow": false,
-      "receiptTable": true
+      "receiptTable": true,
+      "filters": true,
+      "originalVsCorrected": [
+        "0 → 1",
+        "2 → 1"
+      ],
+      "signOffPreparation": true
     },
     {
       "workflow": "guided-mobile",
       "before": {
-        "exceptions": "Exceptions found",
+        "exceptions": "2 unresolved exceptions",
         "net": "0 wei",
-        "omissions": "20,000,000,000,000 wei"
+        "omissions": "20,000,000,000,000 wei",
+        "overbookings": "20,000,000,000,000 wei"
       },
       "after": {
         "matches": "32/32 receipts matched",
@@ -30,39 +38,64 @@
       },
       "summaryMatches": true,
       "overflow": false,
-      "receiptTable": true
+      "receiptTable": true,
+      "filters": true,
+      "originalVsCorrected": [
+        "0 → 1",
+        "2 → 1"
+      ],
+      "signOffPreparation": true
+    },
+    {
+      "workflow": "base-history",
+      "exactWei": {
+        "chainWei": "5631246888776",
+        "bookedWei": "5040175635968",
+        "omittedWei": "2542125436440",
+        "excessWei": "1951054183632",
+        "netWei": "-591071252808"
+      },
+      "corrected": 3
     },
     {
       "workflow": "manual-1440",
       "browserPids": [
-        17894,
-        17906,
-        17918,
-        17930,
-        17942
+        19479,
+        19492,
+        19504,
+        19516,
+        19528
       ],
       "exactEqualNetClose": true,
       "corrected": 32,
       "staleReportRejected": true,
       "staleResultRejected": true,
       "privacyBoundary": true,
-      "overflow": false
+      "overflow": false,
+      "noticeInvalidatesPriorReview": true,
+      "importBeforeDecrypt": true,
+      "signOffPreparation": true,
+      "signOffInvalidation": true
     },
     {
       "workflow": "manual-390",
       "browserPids": [
-        17954,
-        17966,
-        17980,
-        17992,
-        18004
+        19540,
+        19552,
+        19564,
+        19576,
+        19588
       ],
       "exactEqualNetClose": true,
       "corrected": 32,
       "staleReportRejected": true,
       "staleResultRejected": true,
       "privacyBoundary": true,
-      "overflow": false
+      "overflow": false,
+      "noticeInvalidatesPriorReview": true,
+      "importBeforeDecrypt": true,
+      "signOffPreparation": true,
+      "signOffInvalidation": true
     }
   ],
   "wasm": {
@@ -73,5 +106,5 @@
   "errors": [],
   "chrome": "159.0.8154.113",
   "status": "PASS",
-  "wallMs": 34212
+  "wallMs": 41560
 }

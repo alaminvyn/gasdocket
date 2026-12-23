@@ -160,7 +160,7 @@ async function guided(view, prefix, screenshots) {
   if (screenshots && prefix === 'desktop') {
     await tab.locator('#receipt-table summary').click();
     await tab.evaluate(() => window.scrollTo(0, 0));
-    await shoot(tab, 'corrected', true);
+    await shoot(tab, 'corrected');
   }
   evidence.checks.push({ workflow: 'guided-' + prefix, before: expected.original,
     after: expected.corrected, summaryMatches: true, overflow: false, receiptTable: true,
@@ -279,10 +279,20 @@ async function separateBrowser(viewport, capture = false) {
   await click(tab, 'review-result');
   await click(tab, 'prepare-signoff');
   await milestones(tab, 7);
+  await click(beacon, 'sample-original');
+  await beacon.locator('#report-revision').fill('3');
+  await click(beacon, 'contributor-encrypt');
+  await visible(beacon, '#action-download-notice');
+  await upload(evaluator.tab, 'report', await packet(beacon, 'download-report'));
+  await evaluator.tab.getByText(/revision 3 ciphertext accepted/).waitFor();
+  await upload(tab, 'notice', await packet(beacon, 'download-notice'));
+  await tab.getByText(/revision 3 notice accepted/).waitFor();
+  await milestones(tab, 2);
+  assert.equal(await tab.locator('.totals, #action-download-summary').count(), 0);
   await Promise.all([tab, evaluator.tab].map(overflow));
   evidence.checks.push({ workflow: 'manual-' + viewport.width, browserPids: pids, exactEqualNetClose: true,
     corrected: 32, staleReportRejected: true, staleResultRejected: true, privacyBoundary: true, overflow: false,
-    noticeInvalidatesPriorReview: true, importBeforeDecrypt: true, signOffPreparation: true });
+    noticeInvalidatesPriorReview: true, importBeforeDecrypt: true, signOffPreparation: true, signOffInvalidation: true });
   await close(owner, ...authors, evaluator);
 }
 
