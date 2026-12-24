@@ -32,7 +32,7 @@ The [browser audit](scripts/browser-audit.mjs) uses Playwright and Chrome. Set `
 
 ## Verification and scope
 
-[Release audit](docs/RELEASE-AUDIT.md) · [Production browser checks](docs/production-audit.json) · [Brand assets](public/brand/)
+[Release audit](docs/RELEASE-AUDIT.md) · [v1.0.3 production checks](docs/polish-audit.json) · [v1.0.2 production checks](docs/production-audit.json) · [Brand assets](public/brand/)
 
 The eight local tests cover 128 decrypted position-count combinations, a single-receipt manifest, equal-net exceptions, revision replacement, milestone invalidation, Base log decoding, exact arithmetic and export, and packet errors. The feasibility checkpoint preserves two separate-browser runs, the adapter source, and the dependency lockfile. Production uses the same three WASM binaries at Primus revision `15eb8a37d10edbfc63164f2474f2ebb0bd490917`. [Feasibility evidence](checkpoint/feasibility/README.md) · [WASM binaries](public/wasm/)
 

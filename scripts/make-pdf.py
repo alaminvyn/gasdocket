@@ -89,7 +89,7 @@ def link(x, top, label, url, size=10, shade=VIOLET):
 
 def footer(page):
     rule(746)
-    text(M, 757, "GASDOCKET  /  PRIMUS BUILDER SUBMISSION", 8, "Bold", MUTED)
+    text(M, 757, "GASDOCKET  /  RECONCILIATION", 8, "Bold", MUTED)
     text(W-M-33, 757, f"0{page} / 03", 8, "Mono", MUTED)
 
 
@@ -100,17 +100,17 @@ def page_title(index, kicker, title):
 
 # Cover
 box(0, 0, W, 329, NAVY)
-text(M, 43, "PRIMUS BUILDER  /  ERC-4337 INFRASTRUCTURE", 9, "Bold", HexColor("#C7B6FF"))
+text(M, 43, "ERC-4337 ACCOUNTING", 9, "Bold", HexColor("#C7B6FF"))
 image(ROOT / "public" / "brand" / "icon-192.png", 465, 47, 96, 96)
 text(M, 82, "GasDocket", 58, "Bold", white)
 text(M, 169, "Close the books.", 25, "Bold", white)
 text(M, 204, "Keep the records private.", 25, "Bold", HexColor("#C7ADFF"))
-paragraph(M, 254, "Confidential gas sponsorship reconciliation for wallet platforms and billing teams.", 390, 13, 18, HexColor("#DDDEF1"))
+paragraph(M, 254, "Confidential sponsorship accounting for wallet platforms and billing teams.", 390, 13, 18, HexColor("#DDDEF1"))
 link(M, 303, "Launch production workspace", SITE, 10, HexColor("#E7DCFF"))
 link(M + 204, 303, "Public source repository", REPO, 10, HexColor("#E7DCFF"))
 
 text(M, 353, "A balanced total can hide two errors.", 25, "Bold")
-paragraph(M, 391, "Three billing teams reconcile a frozen ERC-4337 receipt set. One operation is missing, one is claimed twice, and both cost the same. The invoice total matches the frozen receipt total even though two accounting entries are wrong.", WIDTH, 11, 15)
+paragraph(M, 391, "Three billing teams reconcile a fixed set of sponsored operations. One is missing and another is charged twice. Their gas costs are equal, so the invoice balances.", WIDTH, 11, 15)
 col = (WIDTH - 18) / 3
 for i, (label, amount, shade) in enumerate([
     ("GROSS OMISSIONS", "0.00002 ETH", AMBER),
@@ -127,21 +127,21 @@ box(321, 530, 246, 188, LIGHT, radius=8)
 text(337, 545, "AFTER BEACON REVISION 2", 8.5, "Bold", VIOLET)
 text(335, 567, "32 / 32", 36, "Bold", INK)
 text(338, 614, "receipts matched", 14, "Bold", INK)
-paragraph(338, 646, "A replacement report clears both exceptions. The owner reviews the new result and prepares it for human sign-off.", 208, 10.5, 14)
+paragraph(338, 646, "After re-aggregation and owner review, the close is ready for human sign-off.", 208, 10.5, 14)
 link(338, 690, "Reproduce the result", SITE+"review.html", 9)
-text(M, 720, "Production capture · the original synthetic close in the owner workspace", 8.5, "Body", MUTED)
+text(M, 720, "Original synthetic close in production", 8.5, "Body", MUTED)
 footer(1)
 c.showPage()
 
 # Architecture and differentiation
 page_title(2, "TECHNICAL DESIGN", "Private inputs, pooled counts")
-paragraph(M, 106, "Primus BFV lets an independent evaluator calculate receipt counts while each app’s customer-to-operation mapping stays encrypted. The fixed public manifest gives every contributor the same coefficient order.", WIDTH, 11, 15)
+paragraph(M, 106, "Primus BFV lets an independent evaluator add encrypted reports. The fixed manifest gives each contributor the same coefficient order.", WIDTH, 11, 15)
 y = 165
 for step, heading, description in [
-    ("01", "Owner freezes the close", "Create a fresh public key and export it with the public receipt manifest. Keep the secret key in the owner’s browser worker."),
+    ("01", "Owner freezes the close", "Share the public key and receipt manifest. The secret key stays in the owner’s browser worker."),
     ("02", "Three contributors encrypt independently", "Encode one billing bit per receipt, zero-pad to 32 coefficients, then send the ciphertext to the evaluator and a revision notice to the owner."),
-    ("03", "Independent evaluator adds ciphertexts", "Check scope, key binding, and accepted revisions. Two BFV additions produce a pooled vector. Return only the encrypted result and its revision snapshot."),
-    ("04", "Owner opens and reviews the pool", "Check the revision snapshot, decrypt counts from zero through three, and calculate exact wei totals. A replacement requires fresh aggregation, decryption and review."),
+    ("03", "Independent evaluator adds ciphertexts", "Check close binding and revisions. Two BFV additions produce an encrypted count vector. Return it with the revision snapshot."),
+    ("04", "Owner opens and reviews the pool", "Check the snapshot, decrypt counts from zero through three, and calculate exact wei totals. A replacement resets aggregation and review."),
 ]:
     box(M, y, 35, 26, LIGHT, radius=5)
     text(M+7, y+5, step, 10, "Mono", VIOLET)
@@ -150,28 +150,28 @@ for step, heading, description in [
     y += 67
 
 rule(439)
-text(M, 454, "Where the product differs", 17, "Bold")
+text(M, 454, "Reconciliation after sponsorship", 17, "Bold")
 paragraph(M, 481, "Pimlico bills actual sponsorship costs. Chit privately attributes new sponsorship through its own settlement flow. GasDocket starts with existing operation receipts and finds gaps and overlaps between independent ledgers before human sign-off.", WIDTH, 10.5, 14)
 link(M, 530, "Pimlico billing model", "https://docs.pimlico.io/guides/pricing", 9)
 link(M+145, 530, "Chit implementation", "https://github.com/ajanaku1/chit#what-chit-does", 9)
 link(M+282, 530, "Pinned Primus source", f"https://github.com/primus-labs/primus-fhe/tree/{PIN}", 9)
 
 box(M, 555, WIDTH, 154, HexColor("#F5F4FA"), radius=8)
-text(M+13, 567, "Trust boundaries", 14, "Bold")
-paragraph(M+13, 592, "The prototype uses experimental parameters and synthetic billing assignments. It relies on honest contributors and trusted file delivery. Digests and revisions check consistency. Remote evaluation lacks independent cryptographic certification.", WIDTH-26, 10, 13)
-paragraph(M+13, 639, "The owner can open individual ciphertexts it obtains, including through collusion. Pooled counts and successive revisions can leak assignments when combined with other knowledge. Losing the in-memory key means restarting the close.", WIDTH-26, 10, 13)
+text(M+13, 567, "Privacy & Security", 14, "Bold")
+paragraph(M+13, 592, "The BFV parameters are experimental. Billing assignments are synthetic. The protocol relies on honest contributors and trusted file delivery. Remote evaluation lacks independent certification.", WIDTH-26, 10, 13)
+paragraph(M+13, 639, "Keep individual ciphertexts from the owner, who can decrypt them. Pooled counts and revisions may reveal assignments. Closing the owner tab discards the key.", WIDTH-26, 10, 13)
 link(M+13, 686, "Full trust and recovery notes", SITE+"trust.html", 9)
 footer(2)
 c.showPage()
 
 # Reviewer workflow
 page_title(3, "INDEPENDENT REPRODUCTION", "Run the complete close")
-paragraph(M, 106, "Run guided close in Close Studio. Filter Missing and Duplicate, review the result, and apply Beacon’s correction. Select Resolved to inspect the changes from 0 to 1 and 2 to 1.", WIDTH, 11, 15)
+paragraph(M, 106, "Run the guided close. Filter Missing and Duplicate, mark the result reviewed, and apply Beacon’s correction. Resolved shows the changes from 0 to 1 and 2 to 1.", WIDTH, 11, 15)
 y = 153
 for number, content in [
-    ("1", "For separate browsers, create a close session, lock the manifest, and export the public setup. Keep the owner tab open."),
+    ("1", "In the owner browser, create a close, lock the manifest, and export setup. Keep the owner tab open."),
     ("2", "Import setup in Atlas, Beacon, Current and the evaluator. Encrypt the example assignments in each contributor browser. Send reports to the evaluator and notices to the owner."),
-    ("3", "Aggregate ciphertext. In the owner tab, import and decrypt the pool. Repeat with Beacon revision 2, review the 32 matches, and select Prepare sign-off to export the minimized report."),
+    ("3", "Aggregate and export the encrypted pool. Import and decrypt it in the owner tab. Repeat with Beacon revision 2, review the 32 matches, and prepare sign-off to export the reconciliation report."),
 ]:
     text(M, y, number + ".", 11, "Bold", VIOLET)
     y = paragraph(M+22, y, content, WIDTH-22, 10.4, 14) + 10
@@ -182,13 +182,13 @@ text(M, 469, "Corrected close and sign-off readiness", 9, "Bold")
 text(M+268, 469, "Historical Base receipts", 9, "Bold")
 
 box(M, 492, WIDTH, 101, LIGHT, radius=8)
-text(M+14, 503, "Three public Base receipts, checked at collection", 15, "Bold")
-paragraph(M+14, 529, "The read-only fixture preserves exact EntryPoint logs totaling 5,631,246,888,776 wei. Synthetic assignments produce [0, 1, 2]. After Beacon’s revision the pooled result is [1, 1, 1].", WIDTH-28, 10.5, 14)
-link(M+14, 571, "Base receipt evidence", SITE+"review.html#base-receipts", 9)
+text(M+14, 503, "Historical Base evidence", 15, "Bold")
+paragraph(M+14, 529, "Three verified EntryPoint logs total 5,631,246,888,776 wei. With synthetic assignments, Beacon’s revision changes pooled counts from [0, 1, 2] to [1, 1, 1].", WIDTH-28, 10.5, 14)
+link(M+14, 571, "Base receipt evidence", SITE+"provenance.html", 9)
 
 text(M, 614, "Verification records", 15, "Bold")
-paragraph(M, 638, "The offline gate recorded 192 verified counts and 34 rejection checks. The production audit covers five-browser role separation, stale pools, two viewport sizes, export accuracy, and explicit sign-off readiness. Final accounting sign-off stays with humans.", WIDTH, 10.5, 14)
-link(M, 704, "Production audit", REPO+"/blob/main/docs/production-audit.json", 9)
+paragraph(M, 638, "The offline gate checked 192 counts and 34 rejection controls. Production checks cover separate browser roles, mobile layouts, export accuracy and sign-off readiness.", WIDTH, 10.5, 14)
+link(M, 704, "Production audit", REPO+"/blob/main/docs/polish-audit.json", 9)
 link(M+145, 704, "Offline gate records", REPO+"/tree/main/checkpoint/feasibility", 9)
 link(M+300, 704, "Reviewer guide", SITE+"review.html", 9)
 footer(3)
