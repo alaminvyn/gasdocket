@@ -13,6 +13,7 @@ const { chromium } = require(playwrightPath);
 const chrome = process.env.GASDOCKET_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const port = Number(process.env.GASDOCKET_PORT || 4197);
 const origin = process.env.GASDOCKET_URL || 'http://127.0.0.1:' + port;
+const polishOnly = process.env.GASDOCKET_POLISH === '1';
 const output = resolve(process.env.GASDOCKET_AUDIT_OUT || 'tmp/browser-audit');
 const server = process.env.GASDOCKET_URL ? null : spawn(process.execPath, ['scripts/serve.mjs'], {
   env: { ...process.env, GASDOCKET_PORT: String(port) }, stdio: 'inherit',
@@ -93,6 +94,28 @@ async function milestones(tab, completed) {
   if (completed < 7) assert.equal(await tab.locator('.milestones [aria-current="step"]').getAttribute('data-milestone'), String(completed + 1));
 }
 
+async function polishNavigation(tab) {
+  const footer = tab.locator('footer');
+  assert.deepEqual(await footer.getByRole('link').allTextContents(), ['Privacy & Security', 'GitHub']);
+  assert.equal(await footer.getByRole('link', { name: 'GitHub' }).getAttribute('href'), 'https://github.com/alaminvyn/gasdocket');
+  await tab.getByRole('link', { name: 'Receipt provenance' }).click();
+  await tab.getByRole('heading', { name: 'Receipt provenance' }).waitFor();
+  assert.equal(await tab.locator('a[href^="https://basescan.org/tx/"]').count(), 3);
+  await overflow(tab);
+  await tab.goBack();
+  await footer.getByRole('link', { name: 'Privacy & Security' }).click();
+  await tab.getByRole('heading', { name: 'Privacy & Security' }).waitFor();
+  await overflow(tab);
+  await tab.goBack();
+  for (const [role, title] of [['Contributor', 'Contributor reports'], ['Evaluator', 'Encrypted report pooling']]) {
+    await tab.locator('#roles').getByRole('link', { name: role }).click();
+    await tab.getByRole('heading', { name: title }).waitFor();
+    await visible(tab, '#input-setup');
+    await overflow(tab);
+    await tab.goBack();
+  }
+}
+
 async function guided(view, prefix, screenshots) {
   const { tab } = view;
   if (screenshots && prefix === 'desktop') {
@@ -109,6 +132,7 @@ async function guided(view, prefix, screenshots) {
     await visible(tab, '#intro[open]');
     await tab.locator('#launch').click();
   }
+  if (polishOnly) await polishNavigation(tab);
   await click(tab, 'demo-start');
   await visible(tab, '.totals');
   assert.match(await tab.locator('.totals').innerText(), /2 unresolved exceptions/);
@@ -149,6 +173,11 @@ async function guided(view, prefix, screenshots) {
   assert.equal(await tab.locator('#action-download-summary').count(), 0);
   await click(tab, 'prepare-signoff');
   await milestones(tab, 7);
+  if (polishOnly) {
+    await tab.getByRole('heading', { name: 'Close status' }).waitFor();
+    assert.equal(await tab.locator('#action-download-summary').innerText(), 'Export reconciliation report');
+    assert.equal(await tab.getByText('Contributor notice', { exact: true }).count(), 0);
+  }
   const summary = JSON.parse((await packet(tab, 'download-summary')).buffer.toString());
   assert.equal(summary.status, 'ready-for-human-sign-off');
   assert.equal(summary.baseline.exactWei.omittedWei, '20000000000000');
@@ -164,7 +193,8 @@ async function guided(view, prefix, screenshots) {
   }
   evidence.checks.push({ workflow: 'guided-' + prefix, before: expected.original,
     after: expected.corrected, summaryMatches: true, overflow: false, receiptTable: true,
-    filters: true, originalVsCorrected: ['0 → 1', '2 → 1'], signOffPreparation: true });
+    filters: true, originalVsCorrected: ['0 → 1', '2 → 1'], signOffPreparation: true,
+    ...(polishOnly && { productNavigation: true }) });
 }
 
 async function baseExample() {
@@ -315,7 +345,7 @@ try {
   await close(mobile);
   await baseExample();
   await separateBrowser(large, true);
-  await separateBrowser(small);
+  if (!polishOnly) await separateBrowser(small);
   assert.deepEqual(evidence.errors, []);
   evidence.status = 'PASS';
 } catch (error) {

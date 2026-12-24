@@ -17,7 +17,6 @@ const state = {
 };
 const recent = () => state.results.at(-1);
 const gist = id => esc(id.slice(0, 14) + '…' + id.slice(-6));
-const timeText = time => time < 0.1 ? '< 0.1 ms' : time.toFixed(1) + ' ms';
 for (const link of document.querySelectorAll('#roles a')) {
   if (link.dataset.role === role) link.setAttribute('aria-current', 'page');
 }
@@ -58,7 +57,7 @@ function revisionRows() {
     const stamp = state.accept.get(slot.id);
     return `<div class="party">
       <span class="party-icon ${slot.color}">${slot.name[0]}</span>
-      <div><strong>${slot.name}</strong><span>${role === 'owner' ? 'Contributor notice' : 'Encrypted report'}</span></div>
+      <strong>${slot.name}</strong>
       <span class="revision ${stamp ? 'received' : ''}">${stamp ? 'Revision ' + stamp.revision : 'Awaiting file'}</span>
     </div>`;
   }).join('');
@@ -74,8 +73,8 @@ function homeHero() {
     <div class="hero-copy">
       <div class="eyebrow"><span class="signal"></span> ERC-4337 gas reconciliation</div>
       <h1>Close the books.<br><em>Keep the records private.</em></h1>
-      <p>Find missing and duplicate sponsorship charges across three billing reports, even when the invoice total balances.</p>
-      <div class="actions">${action('demo-start', 'Run guided close <span aria-hidden="true">→</span>', 'primary')}
+      <p>Reconcile three encrypted billing reports and find missing or duplicate gas charges.</p>
+      <div class="actions">${action('demo-start', 'Run guided close', 'primary')}
         <a class="button ghost" href="#start-options">Create a close</a></div>
     </div>
     <div class="hero-visual"><canvas id="hero-canvas" width="670" height="440" aria-hidden="true"></canvas></div>
@@ -107,25 +106,25 @@ function ownerControls(current) {
   parts.push(action('reset', 'New close', 'ghost compact'));
   return parts.join('');
 }
-function closeReadiness(current) {
-  if (!state.setup) return '<p>Inspect the receipts, then lock the manifest to create the owner key.</p>';
+function closeStatus(current) {
+  if (!state.setup) return '<p>Review the receipts before locking the manifest.</p>';
   if (!current) {
-    if (activePool(state)) return '<p>The pool matches the accepted revisions and can be opened in this tab.</p>';
-    if (recent()) return '<p>A revision changed. The prior close stays in history while the evaluator prepares a new pool.</p>';
-    if (!state.demo) return `<p>${readyCount()} of 3 notices accepted. Collect a pool from the evaluator after all reports arrive.</p>`;
+    if (activePool(state)) return '<p>Decrypt the pool for the current revisions.</p>';
+    if (recent()) return '<p>A revision changed. Request a new pool from the evaluator.</p>';
+    if (!state.demo) return `<p>${readyCount()} of 3 notices accepted. Import the evaluator’s pool after all three arrive.</p>`;
     return '<p>Waiting for the encrypted pool.</p>';
   }
-  if (!state.reviewed) return '<p>Check the counts and exact wei totals, then mark the result reviewed.</p>';
-  if (current.exceptions.length) return `<p>${current.exceptions.length} unresolved ${current.exceptions.length === 1 ? 'receipt' : 'receipts'}. Replace the affected reports and re-aggregate.</p>`;
-  if (state.signoff) return '<p>Export the minimized report for your reviewer.</p>';
-  return '<p>Prepare the report for human sign-off.</p>';
+  if (!state.reviewed) return '<p>Check receipt counts and totals before marking the result reviewed.</p>';
+  if (current.exceptions.length) return `<p>${current.exceptions.length} unresolved ${current.exceptions.length === 1 ? 'receipt' : 'receipts'}. Confirm corrections with contributors, then re-aggregate.</p>`;
+  if (state.signoff) return '<p>Reconciliation report available for sign-off.</p>';
+  return '<p>Review complete. Prepare the reconciliation report.</p>';
 }
 function ownerPage() {
   const current = currentResult(state);
   if (!state.draft && !state.setup) return homeHero() + `<section class="container section start-area" id="start-options">
     ${announce()}
     <div class="surface start-panel">
-      <div><h2>Start a separate-browser close</h2><p class="subtle">Inspect and lock a receipt set before collecting reports. <a href="./review.html#base-receipts">Base fixture evidence</a></p>
+      <div><h2>New reconciliation</h2><p class="subtle"><a href="./provenance.html">Receipt provenance</a></p>
         ${activeMeta()}</div>
       <div class="actions">${action('manual-start', 'Create close session', 'dark')}
         ${action('demo-base', 'Run Base receipt example')}
@@ -136,7 +135,7 @@ function ownerPage() {
   const display = current || previous;
   const stale = Boolean(previous && !current);
   return `<section class="work-head"><div class="container work-inner">
-    <div><p class="eyebrow">${state.demo ? 'Guided close' : 'Close Studio'}</p>
+    <div><p class="eyebrow">${state.demo ? 'Guided close' : 'Reconciliation'}</p>
       <h1>${esc(state.manifest.name)}</h1>${activeMeta()}</div>
     <div class="head-actions">${ownerControls(current)}</div>
   </div></section>
@@ -153,9 +152,9 @@ function ownerPage() {
       </section>
       <aside class="side">
         <section class="surface side-section readiness">
-          <h2>Close readiness</h2>
-          ${closeReadiness(current)}
-          ${current && (state.signoff || current.exceptions.length) ? action('download-summary', state.signoff ? 'Export sign-off report' : 'Export exceptions', state.signoff ? 'dark' : 'secondary') : ''}
+          <h2>Close status</h2>
+          ${closeStatus(current)}
+          ${current && (state.signoff || current.exceptions.length) ? action('download-summary', state.signoff ? 'Export reconciliation report' : 'Export exceptions', state.signoff ? 'dark' : 'secondary') : ''}
         </section>
         ${state.setup ? `<section class="surface side-section">
           <h2>Contributor revisions</h2>${revisionRows()}
@@ -228,18 +227,17 @@ function history() {
     <span>${result.exceptions.length} ${result.exceptions.length === 1 ? 'exception' : 'exceptions'} · net ${esc(formatWei(result.gas.netWei))} wei</span>
     <span class="mono">${result.snapshot.map(([id, revision]) => actorLabel(id) + ' r' + revision).join(' / ')}</span></li>`).join('')}</ol>`;
 }
-function roleHead(label, name, description) {
+function roleHead(name, description) {
   return `<section class="work-head role-head"><div class="container work-inner">
-    <div><p class="eyebrow"><span class="signal"></span> ${label}</p><h1>${name}</h1><p>${description}</p>
+    <div><h1>${name}</h1><p>${description}</p>
     ${state.setup ? activeMeta() : ''}</div>
     ${state.setup ? `<div class="head-actions">${action('reset', 'Clear workspace', 'ghost compact')}</div>` : ''}
   </div></section>`;
 }
 function contributorPage() {
-  const header = roleHead('Contributor workspace', 'Prepare a private report',
-    'Select the receipts your ledger booked, then encrypt the report.');
+  const header = roleHead('Contributor reports',
+    state.setup ? 'Select the receipts booked in your ledger and encrypt the report.' : 'Import the public setup from the close owner.');
   if (!state.setup) return header + `<section class="container section entrance">${announce()}
-    <h2>Import the public setup</h2><p>Use the public setup file from the close owner.</p>
     ${file('setup', 'Import public setup', 'dark')}
     <p class="subtle">Use synthetic billing assignments.</p></section>`;
   return header + `<section class="container section">
@@ -260,14 +258,13 @@ function contributorPage() {
           ${isExampleManifest(state.setup.manifest) ?
             `<div class="actions file-stack">${action('sample-original', 'Load example assignments')}${state.slot === 'app-b' ? action('sample-correction', 'Load Beacon correction') : ''}</div>` : ''}
           ${action('contributor-encrypt', 'Encrypt report', 'dark')}
-          <p class="subtle">Keep one file per revision. Increment the revision when replacing an accepted report.</p>
+          <p class="subtle">Increment the revision when replacing an accepted report.</p>
         </section>
         <section class="surface side-section">
-          <h2>Handoff</h2>
+          <h2>Report files</h2>
           ${state.prepared ?
-            `<p class="subtle">Primus encrypted ${esc(actorLabel(state.prepared.report.contributor))} revision ${state.prepared.report.revision} in ${esc(timeText(state.prepared.wasmMs))}.</p>
-              <div class="actions file-stack">${action('download-report', 'Report · for evaluator', 'dark')}${action('download-notice', 'Notice · for owner')}</div>` :
-            '<p class="subtle">Encrypt a report to generate a ciphertext file and a separate revision notice.</p>'}
+            `<div class="actions file-stack">${action('download-report', 'Export report for evaluator', 'dark')}${action('download-notice', 'Export notice for owner')}</div>` :
+            '<p class="subtle">Encrypt the report to enable export.</p>'}
           <p class="subtle">Send the owner only the notice. The owner can decrypt any individual report they obtain.</p>
         </section>
       </aside>
@@ -275,10 +272,9 @@ function contributorPage() {
   </section>`;
 }
 function evaluatorPage() {
-  const header = roleHead('Independent evaluator', 'Pool encrypted reports',
-    'Check one current ciphertext per contributor and return an encrypted count vector to the owner.');
+  const header = roleHead('Encrypted report pooling',
+    state.setup ? 'Pool one encrypted report per contributor for the close owner.' : 'Import the public setup from the close owner.');
   if (!state.setup) return header + `<section class="container section entrance">${announce()}
-    <h2>Import the public setup</h2><p>Ask the owner for the same public setup file sent to the contributors.</p>
     ${file('setup', 'Import public setup', 'dark')}</section>`;
   return header + `<section class="container section">
     ${announce()}
@@ -293,8 +289,8 @@ function evaluatorPage() {
       <aside class="surface side-section">
         <h2>Pooled result</h2>
         ${state.prepared ?
-          `<p class="subtle">Genuine Primus aggregation completed in ${esc(timeText(state.prepared.wasmMs))}.</p>${action('download-result', 'Export encrypted result', 'primary')}` :
-          '<p class="subtle">Accept three reports to generate a pooled result file.</p>'}
+          `${action('download-result', 'Export encrypted result', 'primary')}` :
+          '<p class="subtle">Import one report from each contributor.</p>'}
         <p class="subtle">The evaluator never receives billing assignments or the owner’s decryption key.</p>
       </aside>
     </div>
@@ -315,10 +311,10 @@ function render() {
 function friendlyError(error) {
   const message = error?.message ?? 'The operation did not complete. Try again.';
   const translations = {
-    'native rejected validate_report': 'Primus rejected the ciphertext format. Ask the contributor to export the report again.',
-    'native rejected open_aggregate': 'Primus could not open a valid count vector. Ask the evaluator to rerun the current revisions.',
-    'foreign or stale close binding': 'This file belongs to a different close, manifest, or public key.',
-    'stale result': 'This result does not match the owner’s current revision notices. Ask the evaluator for a refreshed result.',
+    'native rejected validate_report': 'Invalid ciphertext. Ask the contributor to export a new report.',
+    'native rejected open_aggregate': 'Invalid pooled counts. Ask the evaluator to re-aggregate.',
+    'foreign or stale close binding': 'Use a file from this close.',
+    'stale result': 'Pool does not match current revision notices. Request a new pool.',
     'stale revision': 'This revision is already accepted or has been replaced.',
     'nonsequential revision': 'Import the missing prior revision before this replacement.',
   };
@@ -377,7 +373,7 @@ async function demoProvision() {
   try {
     await ownerStart();
     owner = state.actor;
-    phase('Preparing the independent contributor and evaluator workers…');
+    phase('Preparing report workspaces…');
     for (const name of ['evaluator', ...slots.map(() => 'contributor')]) others.push(await makeActor(name));
     await Promise.all(others.map(handle => handle.call('install', state.setup)));
     state.demo = { evaluator: others[0], apps: others.slice(1), sent: new Map() };
@@ -394,7 +390,7 @@ async function demoPublish(slot, revision, corrected = false) {
   const key = slot + ':' + revision;
   let status = state.demo.sent.get(key);
   if (!status) {
-    phase('Encrypting ' + actorLabel(slot) + ' revision ' + revision + ' with Primus BFV…');
+    phase('Encrypting ' + actorLabel(slot) + ' revision ' + revision + '…');
     const sealed = await handle.call('seal', { contributor: slot, revision, receiptIds: exampleClaims(state.manifest, slot, corrected) });
     status = { sealed, accepted: false, noticed: false };
     state.demo.sent.set(key, status);
@@ -409,9 +405,9 @@ async function demoPublish(slot, revision, corrected = false) {
   }
 }
 async function demoPool() {
-  phase('Evaluator is adding the three ciphertexts…');
+  phase('Aggregating encrypted reports…');
   const result = await state.demo.evaluator.call('pool');
-  phase('Owner is opening the aggregate locally…');
+  phase('Decrypting pooled counts…');
   await stagePool(result.packet);
   await openPool();
 }
@@ -423,12 +419,12 @@ async function guidedStart(example = makeExample) {
   }
   for (const { id } of slots) await demoPublish(id, 1);
   await demoPool();
-  state.message = 'Primus BFV opened the example pool.';
+  state.message = '';
 }
 async function correct() {
   await demoPublish('app-b', 2, true);
   await demoPool();
-  state.message = 'Beacon revision 2 was included in the new pool.';
+  state.message = 'Pool updated with Beacon revision 2.';
 }
 
 function reset() {
@@ -446,7 +442,6 @@ async function importSetup(packet) {
   catch (error) { handle.terminate(); throw error; }
   state.actor = handle;
   state.setup = packet;
-  state.message = 'Public setup imported. The manifest is fixed for this close.';
 }
 
 const commands = {
@@ -456,18 +451,16 @@ const commands = {
   'demo-correct': ['Preparing Beacon revision 2…', correct],
   'manual-lock': ['Generating the owner key…', async () => {
     await ownerStart();
-    state.message = 'Manifest locked. Export the public setup for the contributors and evaluator.';
+    state.message = 'Manifest locked. Export the public setup.';
   }],
   'owner-open': ['Decrypting pooled counts locally…', openPool],
   'contributor-encrypt': ['Encrypting the private assignment vector…', async () => {
     state.prepared = await state.actor.call('seal', {
       contributor: state.slot, revision: state.revision, receiptIds: [...state.receiptIds],
     });
-    state.message = 'Encrypted report ready. Send the report and notice to their separate recipients.';
   }],
   pool: ['Aggregating ciphertext in the evaluator worker…', async () => {
     state.prepared = await state.actor.call('pool');
-    state.message = 'Pooled ciphertext ready to send to the owner.';
   }],
 };
 
@@ -497,7 +490,7 @@ root.addEventListener('click', event => {
     state.receiptIds = new Set(exampleClaims(state.setup.manifest, state.slot, key === 'sample-correction'));
     state.revision = key === 'sample-correction' ? 2 : 1;
     state.prepared = null;
-    state.message = 'Example assignments loaded locally.';
+    state.message = '';
     render();
     return;
   }
@@ -542,7 +535,7 @@ root.addEventListener('change', event => {
     const packet = await readFilePacket(selectedFile);
     if (kind === 'manifest') {
       state.manifest = validateManifest(packet);
-      state.message = 'Synthetic receipt manifest loaded. Create a close to freeze this version.';
+      state.message = 'Draft manifest loaded. Create a close to lock it.';
     } else if (kind === 'setup') await importSetup(packet);
     else if (kind === 'notice') {
       await applyNotice(packet);

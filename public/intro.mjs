@@ -144,7 +144,7 @@ export function wireIntro(isStudio) {
       launch.disabled = seconds < 6.4;
       phase.textContent = seconds < 1.6 ? 'Three independent reports' :
         seconds < 2.7 ? 'Encrypted aggregation' : seconds < 4.08 ? 'Balanced total. Two exceptions.' :
-        seconds < 5.48 ? 'Correction reconciled' : 'GasDocket';
+        'Receipts reconciled';
       progress.value = seconds / 6.4;
       if (seconds < 6.4 && dialog.open) frame = requestAnimationFrame(render);
     };

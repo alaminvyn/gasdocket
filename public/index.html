@@ -23,12 +23,12 @@
   <header class="mast">
     <div class="container bar">
       <a class="wordmark" href="./" aria-label="GasDocket Close Studio"><img src="./brand/icon-32.png" alt="" width="32" height="32">Gas<span>Docket</span></a>
-      <nav aria-label="Browser roles" id="roles">
+      <nav aria-label="Workspaces" id="roles">
         <a data-role="owner" href="./">Close Studio</a>
         <a data-role="contributor" href="?role=contributor">Contributor</a>
         <a data-role="evaluator" href="?role=evaluator">Evaluator</a>
       </nav>
-      <button class="text-button replay" type="button" id="replay">Replay Intro</button>
+      <button class="text-button replay" type="button" id="replay">Replay intro</button>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -37,14 +37,13 @@
   </main>
   <footer class="foot">
     <div class="container foot-row">
-      <span>GasDocket <span class="footer-dot"></span> Primus BFV</span>
-      <div><a href="./review.html">Reviewer guide</a><a href="./trust.html">Trust boundaries</a><a href="https://github.com/alaminvyn/gasdocket">Source</a></div>
+      <span>GasDocket</span>
+      <div><a href="./trust.html">Privacy &amp; Security</a><a href="https://github.com/alaminvyn/gasdocket">GitHub</a></div>
     </div>
   </footer>
   <dialog class="intro" id="intro" aria-labelledby="intro-title">
     <div class="intro-top">
-      <span class="intro-label">Illustrative introduction</span>
-      <button class="text-button" id="skip-intro">Skip Intro</button>
+      <button class="text-button" id="skip-intro">Skip intro</button>
     </div>
     <div class="intro-stage">
       <canvas id="intro-canvas" width="980" height="480" aria-hidden="true"></canvas>
@@ -55,7 +54,7 @@
         <p class="eyebrow" id="intro-phase">Three independent reports</p>
         <h2 id="intro-title">Close the books. Keep the records private.</h2>
       </div>
-      <button class="button primary" id="launch">Launch Workspace</button>
+      <button class="button primary" id="launch">Open workspace</button>
     </div>
     <progress id="intro-progress" value="0" max="1" aria-label="Introduction progress"></progress>
   </dialog>
